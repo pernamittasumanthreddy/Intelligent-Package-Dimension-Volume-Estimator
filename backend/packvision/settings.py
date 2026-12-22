@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'model_management',
     'analytics',
     'reports',
+    'notifications',
     'api',
 ]
 

@@ -93,4 +93,5 @@ urlpatterns = [
     path('models/', include('model_management.urls')),
     path('analytics/', include('analytics.urls')),
     path('reports/', include('reports.urls')),
+    path('notifications/', include('notifications.urls')),
 ]

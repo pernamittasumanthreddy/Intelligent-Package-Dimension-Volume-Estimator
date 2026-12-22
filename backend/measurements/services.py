@@ -6,6 +6,7 @@ from django.core.files import File
 
 from computer_vision import AnalysisConfig, analyze_package_images
 from model_management.models import ModelVersion
+from notifications.models import notify_user
 from .models import Measurement, ShippingRule
 
 
@@ -171,6 +172,22 @@ def run_measurement_analysis(measurement: Measurement, inputs: dict | None = Non
             'pipeline_steps': result.pipeline_steps,
         }
         measurement.save()
+        if result.status == 'completed':
+            notify_user(
+                package.user,
+                f'Measurement Ready: {package.package_code}',
+                f'{package.package_name} measured at {measurement.length_cm:.1f} × {measurement.width_cm:.1f} × {measurement.height_cm:.1f} cm ({measurement.volume_litres:.2f} L).',
+                level='success',
+                link_path=f'/measurements/{measurement.id}',
+            )
+        elif result.status == 'needs_calibration':
+            notify_user(
+                package.user,
+                f'Calibration Needed: {package.package_code}',
+                'Package detected, but a reference card or known dimension is required before reporting dimensions.',
+                level='warning',
+                link_path=f'/measurements/{measurement.id}',
+            )
         return measurement
     except Exception as exc:
         measurement.processing_status = Measurement.ProcessingStatus.FAILED

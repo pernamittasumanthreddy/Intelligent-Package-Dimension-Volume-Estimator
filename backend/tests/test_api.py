@@ -234,3 +234,18 @@ class TestMeasurementWorkflow:
         assert logs.status_code == 200
         assert logs.data['count'] >= 1
         assert logs.data['results'][0]['action'] == 'user_status_toggled'
+
+    def test_notifications_created_on_measurement_and_mark_read(self):
+        user = User.objects.create_user(email='notif@packvision.test', full_name='Notif User', password='StrongPassword123!')
+        client = APIClient()
+        client.force_authenticate(user=user)
+        res = client.post('/api/measurements/analyze/', {'use_sample': 'true', 'package_name': 'Notif Box'}, format='multipart')
+        assert res.status_code == 201
+
+        notifs = client.get('/api/notifications/')
+        assert notifs.status_code == 200
+        assert notifs.data['unread_count'] == 1
+        nid = notifs.data['results'][0]['id']
+
+        assert client.post(f'/api/notifications/{nid}/read/').status_code == 200
+        assert client.get('/api/notifications/').data['unread_count'] == 0
