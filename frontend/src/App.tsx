@@ -17,6 +17,7 @@ const NewMeasurementPage = lazy(() => import('./dashboards/customer/NewMeasureme
 const MyMeasurementsPage = lazy(() => import('./dashboards/customer/MyMeasurementsPage').then((m) => ({ default: m.MyMeasurementsPage })));
 const MeasurementHistoryPage = lazy(() => import('./dashboards/customer/MeasurementHistoryPage').then((m) => ({ default: m.MeasurementHistoryPage })));
 const ShippingCategoriesPage = lazy(() => import('./dashboards/customer/ShippingCategoriesPage').then((m) => ({ default: m.ShippingCategoriesPage })));
+const CarrierComparisonPage = lazy(() => import('./dashboards/customer/CarrierComparisonPage').then((m) => ({ default: m.CarrierComparisonPage })));
 const LabelGeneratorPage = lazy(() => import('./dashboards/customer/LabelGeneratorPage').then((m) => ({ default: m.LabelGeneratorPage })));
 const TranslatorPage = lazy(() => import('./dashboards/customer/TranslatorPage').then((m) => ({ default: m.TranslatorPage })));
 const ProfilePage = lazy(() => import('./dashboards/customer/ProfilePage').then((m) => ({ default: m.ProfilePage })));
@@ -61,6 +62,7 @@ export function App() {
               <Route path="/dashboard/measurements" element={<ProtectedRoute><MyMeasurementsPage /></ProtectedRoute>} />
               <Route path="/dashboard/history" element={<ProtectedRoute><MeasurementHistoryPage /></ProtectedRoute>} />
               <Route path="/dashboard/categories" element={<ProtectedRoute><ShippingCategoriesPage /></ProtectedRoute>} />
+              <Route path="/dashboard/carriers" element={<ProtectedRoute><CarrierComparisonPage /></ProtectedRoute>} />
               <Route path="/dashboard/labels" element={<ProtectedRoute><LabelGeneratorPage /></ProtectedRoute>} />
               <Route path="/dashboard/translator" element={<ProtectedRoute><TranslatorPage /></ProtectedRoute>} />
               <Route path="/dashboard/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
