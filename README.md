@@ -57,11 +57,16 @@ A single uncalibrated image cannot recover real-world depth. PackVision AI **nev
 
 ## Additional Features
 
-- **Multi-Language Support (i18n):** Instant UI switching across **English (`EN`)**, **Hindi (`HI / हिन्दी`)**, **Spanish (`ES / Español`)**, and **French (`FR / Français`)**, persisted locally.
-- **Offline Shipping Label & Note Translator (`/dashboard/translator`):** Local phrase glossary translator for handling instructions, customs labels, and packaging notes with swap languages and copy-to-clipboard (zero external APIs).
+- **Multi-Language Support (8 Languages + RTL):** Instant UI switching across **English (`EN`)**, **Hindi (`HI`)**, **Telugu (`TE`)**, **Tamil (`TA`)**, **Spanish (`ES`)**, **French (`FR`)**, **German (`DE`)**, and **Arabic (`AR`, automatic RTL)**, persisted locally.
+- **Offline Shipping Label & Note Translator (`/dashboard/translator`):** Local phrase glossary translator across all 8 languages with swap languages and copy-to-clipboard (zero external APIs).
+- **Printable Shipping Label Generator (`/dashboard/labels`):** Print-ready thermal labels with deterministic local SVG barcodes, live dimensions, and multilingual handling badges.
+- **Carrier Volumetric Weight Comparison (`/dashboard/carriers`):** Compare actual vs. dimensional billable weights across divisors (`3000`, `4000`, `5000`, `6000`, and custom) with Recharts chart.
+- **Dark / Light Dashboard Theme Toggle:** Persistent charcoal dark mode and warm ivory light mode.
+- **Batch Multi-Package Upload Queue (`/dashboard/batch`):** Queue up to 10 parcel photos with shared calibration defaults, per-file status, retry, and CSV export.
 - **Live Display Unit Switcher (`cm` / `mm` / `in`):** Converts dimensions across customer/admin lists and measurement result panels instantaneously.
 - **CSV Export API & Buttons:** Download customer-scoped (`/api/measurements/export/csv/`) or admin-wide (`/api/measurements/admin/export/csv/`) spreadsheets.
 - **Database-Backed Shipping Rules Editor (`/admin/rules`):** Admins can live-edit `Small` / `Medium` / `Large` / `Extra Large` dimension, volume, and girth thresholds persisted in PostgreSQL/SQLite.
+- **Admin Audit Activity Log (`/admin/audit-logs`):** Persistent governance log tracking user status toggles/deletions, model version activations, and shipping rule updates.
 - **Diagnostics & Self-Hosted API Catalog:** `GET /api/health/` (DB check, OpenCV version, active model, measurement count) and `GET /api/catalog/`.
 
 ---
