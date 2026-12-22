@@ -33,6 +33,7 @@ const AdminMeasurementsPage = lazy(() => import('./dashboards/admin/AdminMeasure
 const AdminModelsPage = lazy(() => import('./dashboards/admin/AdminModelsPage').then((m) => ({ default: m.AdminModelsPage })));
 const AdminShippingRulesPage = lazy(() => import('./dashboards/admin/AdminShippingRulesPage').then((m) => ({ default: m.AdminShippingRulesPage })));
 const AdminAuditLogsPage = lazy(() => import('./dashboards/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage })));
+const AdminSettingsPage = lazy(() => import('./dashboards/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage })));
 const AdminAnalyticsPage = lazy(() => import('./dashboards/admin/AdminAnalyticsPage').then((m) => ({ default: m.AdminAnalyticsPage })));
 
 const RouteFallback: React.FC = () => (
@@ -88,6 +89,7 @@ export function App() {
               <Route path="/admin/models" element={<ProtectedRoute requireAdmin><AdminModelsPage /></ProtectedRoute>} />
               <Route path="/admin/analytics" element={<ProtectedRoute requireAdmin><AdminAnalyticsPage /></ProtectedRoute>} />
               <Route path="/admin/audit-logs" element={<ProtectedRoute requireAdmin><AdminAuditLogsPage /></ProtectedRoute>} />
+              <Route path="/admin/settings" element={<ProtectedRoute requireAdmin><AdminSettingsPage /></ProtectedRoute>} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

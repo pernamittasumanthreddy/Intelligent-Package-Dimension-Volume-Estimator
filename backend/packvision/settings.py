@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'analytics',
     'reports',
     'notifications',
+    'system_settings',
     'api',
 ]
 
