@@ -165,6 +165,10 @@ export interface ShippingThreshold {
   dimensional_size: string;
   suggested_packaging_class: string;
   description: string;
+  volumetric_divisor?: number;
+  base_rate?: number;
+  per_kg_rate?: number;
+  handling_fee?: number;
   updated_at?: string;
 }
 

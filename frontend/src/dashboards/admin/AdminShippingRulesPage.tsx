@@ -41,6 +41,10 @@ export const AdminShippingRulesPage: React.FC = () => {
         max_length_cm: Number(rule.max_length_cm),
         max_volume_litres: Number(rule.max_volume_litres),
         max_length_plus_girth_cm: Number(rule.max_length_plus_girth_cm),
+        volumetric_divisor: Number(rule.volumetric_divisor || 5000),
+        base_rate: Number(rule.base_rate || 0),
+        per_kg_rate: Number(rule.per_kg_rate || 0),
+        handling_fee: Number(rule.handling_fee || 0),
         dimensional_size: rule.dimensional_size,
         suggested_packaging_class: rule.suggested_packaging_class,
         description: rule.description,
@@ -137,6 +141,25 @@ export const AdminShippingRulesPage: React.FC = () => {
                     onChange={(e) => updateField(idx, 'suggested_packaging_class', e.target.value)}
                     className="w-full rounded-xl border border-ivory-300 bg-ivory px-3 py-2 text-sm"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-mutedgrey-dark mb-1">Divisor</label>
+                  <input type="number" step="100" value={rule.volumetric_divisor ?? 5000} onChange={(e) => updateField(idx, 'volumetric_divisor', Number(e.target.value))} className="num-mono w-full rounded-xl border border-ivory-300 bg-ivory px-2.5 py-2 text-xs" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-mutedgrey-dark mb-1">Base ($)</label>
+                  <input type="number" step="0.5" value={rule.base_rate ?? 5} onChange={(e) => updateField(idx, 'base_rate', Number(e.target.value))} className="num-mono w-full rounded-xl border border-ivory-300 bg-ivory px-2.5 py-2 text-xs" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-mutedgrey-dark mb-1">Per kg ($)</label>
+                  <input type="number" step="0.1" value={rule.per_kg_rate ?? 2} onChange={(e) => updateField(idx, 'per_kg_rate', Number(e.target.value))} className="num-mono w-full rounded-xl border border-ivory-300 bg-ivory px-2.5 py-2 text-xs" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-mutedgrey-dark mb-1">Handling ($)</label>
+                  <input type="number" step="0.5" value={rule.handling_fee ?? 0} onChange={(e) => updateField(idx, 'handling_fee', Number(e.target.value))} className="num-mono w-full rounded-xl border border-ivory-300 bg-ivory px-2.5 py-2 text-xs" />
                 </div>
               </div>
 
