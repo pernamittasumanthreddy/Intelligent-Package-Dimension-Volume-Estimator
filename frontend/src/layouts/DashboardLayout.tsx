@@ -24,6 +24,7 @@ import {
 import { Logo } from '../components/Logo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { UnitSwitcher } from '../components/UnitSwitcher';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -205,7 +206,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-ivory text-charcoal flex">
+    <div className="dashboard-shell min-h-screen bg-ivory text-charcoal flex transition-colors">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 shadow-panel-dark">
         {SidebarContent}
@@ -255,6 +256,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
           <div className="flex items-center gap-2.5 shrink-0">
             <UnitSwitcher />
+            <ThemeToggle />
             <LanguageSwitcher theme="light" />
             {actions}
             {!actions && variant === 'customer' && (

@@ -78,3 +78,55 @@
     max-width: 100% !important;
   }
 }
+
+/* Dashboard Dark Mode Surface Tokens */
+html[data-theme='dark'] .dashboard-shell {
+  background-color: #111417;
+  color: #f5f2ea;
+}
+
+html[data-theme='dark'] .dashboard-shell header {
+  background-color: rgba(23, 26, 29, 0.92);
+  border-color: rgba(245, 242, 234, 0.12);
+}
+
+html[data-theme='dark'] .dashboard-shell header h1 {
+  color: #f5f2ea;
+}
+
+html[data-theme='dark'] .dashboard-shell main .bg-white {
+  background-color: #1b1f23 !important;
+  border-color: rgba(245, 242, 234, 0.12) !important;
+  color: #f5f2ea;
+}
+
+html[data-theme='dark'] .dashboard-shell main .text-charcoal {
+  color: #f5f2ea !important;
+}
+
+html[data-theme='dark'] .dashboard-shell main .text-mutedgrey-dark {
+  color: #a8aeb4 !important;
+}
+
+html[data-theme='dark'] .dashboard-shell main .bg-ivory {
+  background-color: #24292e !important;
+  border-color: rgba(245, 242, 234, 0.12) !important;
+}
+
+html[data-theme='dark'] .dashboard-shell main input,
+html[data-theme='dark'] .dashboard-shell main select,
+html[data-theme='dark'] .dashboard-shell main textarea {
+  background-color: #15181b;
+  border-color: rgba(245, 242, 234, 0.18);
+  color: #f5f2ea;
+}
+
+html[data-theme='dark'] .dashboard-shell main .divide-ivory-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(245, 242, 234, 0.08);
+}
+
+html[data-theme='dark'] .print-label,
+html[data-theme='dark'] .print-label .text-charcoal {
+  background-color: #ffffff !important;
+  color: #171a1d !important;
+}
