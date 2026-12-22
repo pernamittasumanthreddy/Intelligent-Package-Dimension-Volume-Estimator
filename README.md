@@ -94,12 +94,16 @@ docker compose up --build
 
 ---
 
-## Running Tests
+## Running Tests & CI
+
+Every pull request and push to `main` automatically runs GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+- **Backend:** Django system check (`manage.py check`) + `pytest` (CV unit tests, calibration card auto-detection, auth/RBAC, PDF generation, thresholds, and sample workflow)
+- **Frontend:** TypeScript check (`npm run lint`), Vitest component suite (`npm test`), and code-split Vite production build (`npm run build`)
 
 ```bash
 # Backend unit, CV, auth, RBAC, upload & PDF tests
-cd backend && pytest
+cd backend && pytest -v
 
 # Frontend type-check, component tests & production build
-cd frontend && npm test && npm run build
+cd frontend && npm run lint && npm test && npm run build
 ```
