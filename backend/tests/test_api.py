@@ -257,3 +257,27 @@ class TestMeasurementWorkflow:
 
         assert client.post(f'/api/notifications/{nid}/read/').status_code == 200
         assert client.get('/api/notifications/').data['unread_count'] == 0
+
+    def test_system_settings_and_storage_diagnostics_rbac(self):
+        customer = User.objects.create_user(email='ss_cust@packvision.test', full_name='C', password='StrongPassword123!')
+        admin = User.objects.create_user(email='ss_admin@packvision.test', full_name='A', password='StrongPassword123!', role=User.Role.ADMIN)
+
+        c_cust = APIClient()
+        c_cust.force_authenticate(user=customer)
+        assert c_cust.get('/api/admin/settings/').status_code == 403
+        assert c_cust.get('/api/admin/settings/storage/').status_code == 403
+
+        c_admin = APIClient()
+        c_admin.force_authenticate(user=admin)
+        get_res = c_admin.get('/api/admin/settings/')
+        assert get_res.status_code == 200
+        assert len(get_res.data['results']) >= 4
+
+        patch = c_admin.patch('/api/admin/settings/', {'key': 'default_volumetric_divisor', 'value': '4500'}, format='json')
+        assert patch.status_code == 200
+        assert patch.data['value'] == '4500'
+
+        storage = c_admin.get('/api/admin/settings/storage/')
+        assert storage.status_code == 200
+        assert 'media_storage' in storage.data
+        assert 'database_engine' in storage.data

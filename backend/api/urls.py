@@ -94,4 +94,5 @@ urlpatterns = [
     path('analytics/', include('analytics.urls')),
     path('reports/', include('reports.urls')),
     path('notifications/', include('notifications.urls')),
+    path('admin/settings/', include('system_settings.urls')),
 ]
