@@ -1,6 +1,6 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Html, Line, OrbitControls } from '@react-three/drei';
+import { Grid, Html, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface BoxProps {
@@ -10,6 +10,7 @@ interface BoxProps {
   interactiveOrbit?: boolean;
   mouseReactive?: boolean;
   showLabels?: boolean;
+  wireframe?: boolean;
 }
 
 function createKraftTexture(isTop: boolean): THREE.CanvasTexture {
@@ -67,6 +68,7 @@ const CardboardMesh: React.FC<BoxProps> = ({
   heightCm,
   mouseReactive = false,
   showLabels = true,
+  wireframe = false,
 }) => {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -80,11 +82,11 @@ const CardboardMesh: React.FC<BoxProps> = ({
   const materials = useMemo(() => {
     const sideTex = createKraftTexture(false);
     const topTex = createKraftTexture(true);
-    const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.82, metalness: 0.02 });
-    const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.78, metalness: 0.02 });
-    const bottomMat = new THREE.MeshStandardMaterial({ color: '#9D754A', roughness: 0.9 });
+    const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.82, metalness: 0.02, wireframe });
+    const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.78, metalness: 0.02, wireframe });
+    const bottomMat = new THREE.MeshStandardMaterial({ color: '#9D754A', roughness: 0.9, wireframe });
     return [sideMat, sideMat, topMat, bottomMat, sideMat, sideMat];
-  }, []);
+  }, [wireframe]);
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
@@ -176,8 +178,33 @@ export const PackageBox3D: React.FC<PackageBox3DProps> = ({
   showLabels = true,
   className = 'h-[360px] w-full',
 }) => {
+  const [showGrid, setShowGrid] = useState(true);
+  const [wireframe, setWireframe] = useState(false);
+
   return (
     <div className={`relative ${className}`}>
+      {interactiveOrbit && (
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowGrid((g) => !g)}
+            className={`num-mono rounded-lg border px-2 py-1 text-[10px] font-semibold uppercase transition-colors ${
+              showGrid ? 'border-industrial/70 bg-charcoal/90 text-industrial' : 'border-white/20 bg-charcoal/70 text-ivory/70'
+            }`}
+          >
+            Grid
+          </button>
+          <button
+            type="button"
+            onClick={() => setWireframe((w) => !w)}
+            className={`num-mono rounded-lg border px-2 py-1 text-[10px] font-semibold uppercase transition-colors ${
+              wireframe ? 'border-industrial/70 bg-charcoal/90 text-industrial' : 'border-white/20 bg-charcoal/70 text-ivory/70'
+            }`}
+          >
+            Wire
+          </button>
+        </div>
+      )}
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -188,12 +215,27 @@ export const PackageBox3D: React.FC<PackageBox3DProps> = ({
         <directionalLight position={[5, 7, 5]} intensity={1.35} color="#FFF8EF" castShadow />
         <directionalLight position={[-4, 2, -3]} intensity={0.45} color="#F47738" />
         <pointLight position={[0, -3, 2]} intensity={0.35} color="#EAE4D6" />
+        {showGrid && (
+          <Grid
+            position={[0, -1.05, 0]}
+            args={[10, 10]}
+            cellSize={0.5}
+            cellThickness={0.6}
+            cellColor="#3B4148"
+            sectionSize={2}
+            sectionThickness={1}
+            sectionColor="#F47738"
+            fadeDistance={9}
+            fadeStrength={1}
+          />
+        )}
         <CardboardMesh
           lengthCm={lengthCm}
           widthCm={widthCm}
           heightCm={heightCm}
           mouseReactive={mouseReactive}
           showLabels={showLabels}
+          wireframe={wireframe}
         />
         {interactiveOrbit && <OrbitControls enablePan={false} enableZoom={true} minDistance={2.8} maxDistance={7.5} />}
       </Canvas>

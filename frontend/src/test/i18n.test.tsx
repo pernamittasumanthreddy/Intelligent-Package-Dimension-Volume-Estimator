@@ -63,7 +63,7 @@ describe('Multi-language i18n and local label translator', () => {
         <SampleTranslatedHeading />
       </LanguageProvider>
     );
-    expect(screen.getByText('Every Package.')).toBeInTheDocument();
+    expect(screen.getByText('Measure Beyond')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Select language/i }));
     fireEvent.click(screen.getByText('Español'));
     expect(screen.getByText('Cada Paquete.')).toBeInTheDocument();
