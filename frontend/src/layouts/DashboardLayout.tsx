@@ -48,6 +48,7 @@ export const CUSTOMER_NAV: NavItem[] = [
   { label: 'History', to: '/dashboard/history', icon: History, mobileShow: true },
   { label: 'Shipping Categories', to: '/dashboard/categories', icon: Tag },
   { label: 'Carrier Weights', to: '/dashboard/carriers', icon: Calculator },
+  { label: 'Analytics', to: '/dashboard/analytics', icon: BarChart3 },
   { label: 'Label Generator', to: '/dashboard/labels', icon: Printer },
   { label: 'Label Translator', to: '/dashboard/translator', icon: Languages },
   { label: 'Notifications', to: '/dashboard/notifications', icon: Bell },
