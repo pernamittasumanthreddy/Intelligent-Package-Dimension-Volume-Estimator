@@ -25,11 +25,13 @@ import { ConfirmModal } from '../components/ConfirmModal';
 import { extractErrorMessage, measurementApi } from '../services/api';
 import { Measurement } from '../types';
 import { useToast } from '../hooks/useToast';
+import { useUnit } from '../hooks/useUnit';
 
 export const MeasurementResultPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { unit, convertFromCm } = useUnit();
 
   const [measurement, setMeasurement] = useState<Measurement | null>(null);
   const [loading, setLoading] = useState(true);
@@ -327,23 +329,23 @@ export const MeasurementResultPage: React.FC = () => {
               <div className="rounded-2xl bg-ivory p-3.5 text-center border border-ivory-200">
                 <p className="num-mono text-[10px] text-mutedgrey-dark">LENGTH</p>
                 <p className="num-mono text-lg font-bold text-charcoal mt-0.5">
-                  {measurement.length_cm != null ? `${measurement.length_cm.toFixed(1)}` : '—'}
+                  {measurement.length_cm != null ? `${convertFromCm(measurement.length_cm).toFixed(unit === 'mm' ? 0 : 1)}` : '—'}
                 </p>
-                <p className="num-mono text-[10px] text-mutedgrey">cm</p>
+                <p className="num-mono text-[10px] text-mutedgrey">{unit}</p>
               </div>
               <div className="rounded-2xl bg-ivory p-3.5 text-center border border-ivory-200">
                 <p className="num-mono text-[10px] text-mutedgrey-dark">WIDTH</p>
                 <p className="num-mono text-lg font-bold text-charcoal mt-0.5">
-                  {measurement.width_cm != null ? `${measurement.width_cm.toFixed(1)}` : '—'}
+                  {measurement.width_cm != null ? `${convertFromCm(measurement.width_cm).toFixed(unit === 'mm' ? 0 : 1)}` : '—'}
                 </p>
-                <p className="num-mono text-[10px] text-mutedgrey">cm</p>
+                <p className="num-mono text-[10px] text-mutedgrey">{unit}</p>
               </div>
               <div className="rounded-2xl bg-ivory p-3.5 text-center border border-ivory-200">
                 <p className="num-mono text-[10px] text-mutedgrey-dark">HEIGHT</p>
                 <p className="num-mono text-lg font-bold text-charcoal mt-0.5">
-                  {measurement.height_cm != null ? `${measurement.height_cm.toFixed(1)}` : '—'}
+                  {measurement.height_cm != null ? `${convertFromCm(measurement.height_cm).toFixed(unit === 'mm' ? 0 : 1)}` : '—'}
                 </p>
-                <p className="num-mono text-[10px] text-mutedgrey">cm</p>
+                <p className="num-mono text-[10px] text-mutedgrey">{unit}</p>
               </div>
             </div>
 

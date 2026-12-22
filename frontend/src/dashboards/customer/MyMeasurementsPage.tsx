@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, FileDown, Loader2, PlusSquare, Search, Trash2 } from 'lucide-react';
+import { Eye, FileDown, FileSpreadsheet, Loader2, PlusSquare, Search, Trash2 } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { extractErrorMessage, measurementApi } from '../../services/api';
 import { Measurement } from '../../types';
 import { useToast } from '../../hooks/useToast';
+import { useUnit } from '../../hooks/useUnit';
 
 export const MyMeasurementsPage: React.FC = () => {
   const { toast } = useToast();
+  const { formatTriplet } = useUnit();
   const [items, setItems] = useState<Measurement[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -57,13 +59,23 @@ export const MyMeasurementsPage: React.FC = () => {
       title="My Measurements"
       subtitle="Browse, inspect, export, or manage your saved package analyses."
       actions={
-        <Link
-          to="/dashboard/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-industrial px-4 py-2 text-xs sm:text-sm font-bold text-charcoal hover:bg-industrial-hover"
-        >
-          <PlusSquare className="h-4 w-4" />
-          New Measurement
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => measurementApi.exportCsv(false, category).then(() => toast('CSV exported.', 'success')).catch(() => toast('CSV export failed.', 'error'))}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-ivory-300 bg-white px-3 py-2 text-xs font-semibold text-charcoal hover:border-industrial transition-colors"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-success" />
+            <span className="hidden sm:inline">Export CSV</span>
+          </button>
+          <Link
+            to="/dashboard/new"
+            className="inline-flex items-center gap-2 rounded-xl bg-industrial px-4 py-2 text-xs sm:text-sm font-bold text-charcoal hover:bg-industrial-hover"
+          >
+            <PlusSquare className="h-4 w-4" />
+            New Measurement
+          </Link>
+        </div>
       }
     >
       {/* Filters Bar */}
@@ -140,9 +152,9 @@ export const MyMeasurementsPage: React.FC = () => {
 
                 <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-ivory p-3 text-xs">
                   <div>
-                    <p className="num-mono text-[10px] text-mutedgrey-dark">DIMENSIONS (cm)</p>
+                    <p className="num-mono text-[10px] text-mutedgrey-dark">DIMENSIONS</p>
                     <p className="num-mono font-semibold text-charcoal mt-0.5">
-                      {m.length_cm != null ? `${m.length_cm.toFixed(1)}×${m.width_cm?.toFixed(1)}×${m.height_cm?.toFixed(1)}` : 'Needs scale'}
+                      {m.length_cm != null ? formatTriplet(m.length_cm, m.width_cm, m.height_cm) : 'Needs scale'}
                     </p>
                   </div>
                   <div>

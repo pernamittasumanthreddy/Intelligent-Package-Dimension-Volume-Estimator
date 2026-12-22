@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Loader2, Search, Trash2 } from 'lucide-react';
+import { Eye, FileSpreadsheet, Loader2, Search, Trash2 } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { adminApi, extractErrorMessage, measurementApi } from '../../services/api';
 import { Measurement } from '../../types';
 import { useToast } from '../../hooks/useToast';
+import { useUnit } from '../../hooks/useUnit';
 
 export const AdminMeasurementsPage: React.FC = () => {
   const { toast } = useToast();
+  const { formatTriplet } = useUnit();
   const [items, setItems] = useState<Measurement[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -55,7 +57,21 @@ export const AdminMeasurementsPage: React.FC = () => {
   };
 
   return (
-    <DashboardLayout variant="admin" title="Measurement Management" subtitle="Inspect all customer package images, results, and remove invalid records.">
+    <DashboardLayout
+      variant="admin"
+      title="Measurement Management"
+      subtitle="Inspect all customer package images, results, and remove invalid records."
+      actions={
+        <button
+          type="button"
+          onClick={() => measurementApi.exportCsv(true, category).then(() => toast('Admin CSV exported.', 'success')).catch(() => toast('CSV export failed.', 'error'))}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-ivory-300 bg-white px-3.5 py-2 text-xs font-semibold text-charcoal hover:border-industrial transition-colors"
+        >
+          <FileSpreadsheet className="h-4 w-4 text-success" />
+          Export All CSV
+        </button>
+      }
+    >
       <div className="mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="relative">
           <Search className="h-4 w-4 text-mutedgrey absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -114,7 +130,7 @@ export const AdminMeasurementsPage: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 text-xs text-mutedgrey-dark">{m.package.owner_email}</td>
                     <td className="px-4 py-3 num-mono text-xs">
-                      {m.length_cm != null ? `${m.length_cm.toFixed(1)}×${m.width_cm?.toFixed(1)}×${m.height_cm?.toFixed(1)}` : '—'}
+                      {m.length_cm != null ? formatTriplet(m.length_cm, m.width_cm, m.height_cm) : '—'}
                     </td>
                     <td className="px-4 py-3 num-mono text-xs font-semibold text-industrial">
                       {m.volume_litres != null ? `${m.volume_litres.toFixed(2)} L` : '—'}
