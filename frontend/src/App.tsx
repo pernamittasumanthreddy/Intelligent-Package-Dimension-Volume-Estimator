@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { ToastProvider } from './hooks/useToast';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
@@ -15,6 +16,7 @@ const NewMeasurementPage = lazy(() => import('./dashboards/customer/NewMeasureme
 const MyMeasurementsPage = lazy(() => import('./dashboards/customer/MyMeasurementsPage').then((m) => ({ default: m.MyMeasurementsPage })));
 const MeasurementHistoryPage = lazy(() => import('./dashboards/customer/MeasurementHistoryPage').then((m) => ({ default: m.MeasurementHistoryPage })));
 const ShippingCategoriesPage = lazy(() => import('./dashboards/customer/ShippingCategoriesPage').then((m) => ({ default: m.ShippingCategoriesPage })));
+const TranslatorPage = lazy(() => import('./dashboards/customer/TranslatorPage').then((m) => ({ default: m.TranslatorPage })));
 const ProfilePage = lazy(() => import('./dashboards/customer/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const SettingsPage = lazy(() => import('./dashboards/customer/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
@@ -37,11 +39,12 @@ const RouteFallback: React.FC = () => (
 
 export function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
+    <LanguageProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
               {/* Public Marketing & Auth */}
               <Route path="/" element={<LandingPage />} />
               <Route path="/signin" element={<SignInPage />} />
@@ -54,6 +57,7 @@ export function App() {
               <Route path="/dashboard/measurements" element={<ProtectedRoute><MyMeasurementsPage /></ProtectedRoute>} />
               <Route path="/dashboard/history" element={<ProtectedRoute><MeasurementHistoryPage /></ProtectedRoute>} />
               <Route path="/dashboard/categories" element={<ProtectedRoute><ShippingCategoriesPage /></ProtectedRoute>} />
+              <Route path="/dashboard/translator" element={<ProtectedRoute><TranslatorPage /></ProtectedRoute>} />
               <Route path="/dashboard/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
               <Route path="/dashboard/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
 
@@ -73,6 +77,7 @@ export function App() {
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
+    </LanguageProvider>
   );
 }
 
