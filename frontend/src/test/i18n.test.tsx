@@ -21,6 +21,32 @@ describe('Multi-language i18n and local label translator', () => {
 
     const toFr = translateShippingText('Heavy package', 'en', 'fr');
     expect(toFr.translatedText).toBe('Colis lourd');
+
+    const toTe = translateShippingText('Keep dry', 'en', 'te');
+    expect(toTe.translatedText).toBe('పొడిగా ఉంచండి');
+
+    const toTa = translateShippingText('Do not stack', 'en', 'ta');
+    expect(toTa.translatedText).toBe('மேலே அடுக்க வேண்டாம்');
+
+    const toDe = translateShippingText('Heavy package', 'en', 'de');
+    expect(toDe.translatedText).toBe('Schweres Paket');
+
+    const toAr = translateShippingText('Handle with care', 'en', 'ar');
+    expect(toAr.translatedText).toBe('تعامل بعناية');
+  });
+
+  it('sets RTL document direction when Arabic is selected', () => {
+    localStorage.clear();
+    render(
+      <LanguageProvider>
+        <LanguageSwitcher theme="dark" />
+        <SampleTranslatedHeading />
+      </LanguageProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Select language/i }));
+    fireEvent.click(screen.getByText('العربية'));
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(screen.getByText('كل طرد.')).toBeInTheDocument();
   });
 
   it('preserves unknown custom notes verbatim', () => {
