@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
 import { ToastProvider } from './hooks/useToast';
+import { UnitProvider } from './hooks/useUnit';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
@@ -40,6 +41,7 @@ const RouteFallback: React.FC = () => (
 export function App() {
   return (
     <LanguageProvider>
+      <UnitProvider>
       <AuthProvider>
         <ToastProvider>
           <BrowserRouter>
@@ -77,6 +79,7 @@ export function App() {
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
+      </UnitProvider>
     </LanguageProvider>
   );
 }

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { UnitSwitcher } from '../components/UnitSwitcher';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -244,6 +245,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <UnitSwitcher />
             <LanguageSwitcher theme="light" />
             {actions}
             {!actions && variant === 'customer' && (
