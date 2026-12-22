@@ -160,6 +160,20 @@ export const measurementApi = {
 
   thresholds: () => apiClient.get<ShippingThreshold[]>('/measurements/thresholds/').then((r) => r.data),
 
+  estimateCost: (payload: { length_cm: number; width_cm: number; height_cm: number; actual_weight_kg?: number }) =>
+    apiClient
+      .post<{
+        shipping_category: string;
+        dimensional_size: string;
+        volume_litres: number;
+        volumetric_divisor: number;
+        dim_weight_kg: number;
+        billable_weight_kg: number;
+        indicative_cost: number;
+        disclaimer: string;
+      }>('/measurements/estimate-cost/', payload)
+      .then((r) => r.data),
+
   downloadPdf: async (id: number, packageCode: string) => {
     const res = await apiClient.get(`/reports/measurements/${id}/pdf/`, { responseType: 'blob' });
     const blob = new Blob([res.data], { type: 'application/pdf' });
