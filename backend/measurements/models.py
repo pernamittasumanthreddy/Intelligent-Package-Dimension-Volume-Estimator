@@ -85,6 +85,11 @@ class ShippingRule(models.Model):
     dimensional_size = models.CharField(max_length=64)
     suggested_packaging_class = models.CharField(max_length=120)
     description = models.TextField(blank=True, default='')
+    # Admin-configured indicative rate fields (never live courier quotes)
+    volumetric_divisor = models.FloatField(default=5000.0)
+    base_rate = models.FloatField(default=5.0)
+    per_kg_rate = models.FloatField(default=2.2)
+    handling_fee = models.FloatField(default=0.0)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -104,4 +109,8 @@ class ShippingRule(models.Model):
             'dimensional_size': self.dimensional_size,
             'suggested_packaging_class': self.suggested_packaging_class,
             'description': self.description,
+            'volumetric_divisor': self.volumetric_divisor,
+            'base_rate': self.base_rate,
+            'per_kg_rate': self.per_kg_rate,
+            'handling_fee': self.handling_fee,
         }

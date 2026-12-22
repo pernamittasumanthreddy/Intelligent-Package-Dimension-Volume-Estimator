@@ -223,11 +223,20 @@ SHIPPING_THRESHOLDS = [
     },
     {
         'category': 'Extra Large',
-        'max_length_cm': 9999.0,
-        'max_volume_litres': 999999.0,
-        'max_length_plus_girth_cm': 99999.0,
+        'max_length_cm': 120.0,
+        'max_volume_litres': 220.0,
+        'max_length_plus_girth_cm': 300.0,
         'dimensional_size': 'Freight / Bulk Parcel',
         'suggested_packaging_class': 'Palletized Crate / Export Master Carton (XL)',
         'description': 'Exceeds standard parcel thresholds; inspect carrier surcharge and liftgate requirements.',
+    },
+    {
+        'category': 'Oversized',
+        'max_length_cm': 9999.0,
+        'max_volume_litres': 999999.0,
+        'max_length_plus_girth_cm': 99999.0,
+        'dimensional_size': 'Oversized Industrial Freight',
+        'suggested_packaging_class': 'Custom Skid / Crated Heavy Freight',
+        'description': 'Requires specialized pallet handling and manual carrier rate confirmation.',
     },
 ]

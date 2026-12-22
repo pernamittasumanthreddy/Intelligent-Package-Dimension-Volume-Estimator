@@ -176,6 +176,56 @@ class ShippingThresholdsView(views.APIView):
         return Response(get_active_shipping_thresholds(), status=status.HTTP_200_OK)
 
 
+class IndicativeShippingCostView(views.APIView):
+    """Estimate indicative shipping cost using admin-configured DB rules (never live courier quotes)."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        try:
+            length_cm = float(request.data.get('length_cm', 0))
+            width_cm = float(request.data.get('width_cm', 0))
+            height_cm = float(request.data.get('height_cm', 0))
+            actual_weight_kg = float(request.data.get('actual_weight_kg', 0) or 0)
+        except (TypeError, ValueError):
+            return Response({'detail': 'Dimensions and weight must be valid numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if length_cm <= 0 or width_cm <= 0 or height_cm <= 0:
+            return Response({'detail': 'Length, width, and height must be greater than zero.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        from computer_vision.classification import classify_shipping_category
+
+        volume_cm3 = length_cm * width_cm * height_cm
+        volume_litres = volume_cm3 / 1000.0
+        rules = get_active_shipping_thresholds()
+        classified = classify_shipping_category(length_cm, width_cm, height_cm, volume_litres, thresholds=rules)
+        matched = next((r for r in rules if r['category'] == classified.category), rules[-1])
+
+        divisor = max(500.0, float(matched.get('volumetric_divisor', 5000.0)))
+        dim_weight_kg = volume_cm3 / divisor
+        billable_kg = max(actual_weight_kg, dim_weight_kg)
+        estimated_cost = (
+            float(matched.get('base_rate', 5.0))
+            + billable_kg * float(matched.get('per_kg_rate', 2.0))
+            + float(matched.get('handling_fee', 0.0))
+        )
+
+        return Response({
+            'shipping_category': classified.category,
+            'dimensional_size': classified.dimensional_size,
+            'volume_cm3': round(volume_cm3, 2),
+            'volume_litres': round(volume_litres, 3),
+            'volumetric_divisor': divisor,
+            'dim_weight_kg': round(dim_weight_kg, 2),
+            'billable_weight_kg': round(billable_kg, 2),
+            'indicative_cost': round(estimated_cost, 2),
+            'disclaimer': (
+                'Indicative estimate calculated from administrator-configured rates only. '
+                'Verify final pricing directly with your shipping carrier.'
+            ),
+        }, status=status.HTTP_200_OK)
+
+
 class AdminShippingRuleListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAdminRole]
     serializer_class = ShippingRuleSerializer

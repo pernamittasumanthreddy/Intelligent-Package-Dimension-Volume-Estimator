@@ -140,7 +140,15 @@ class TestMeasurementWorkflow:
         thresholds = client.get('/api/measurements/thresholds/')
         assert thresholds.status_code == 200
         categories = [t['category'] for t in thresholds.data]
-        assert categories == ['Small', 'Medium', 'Large', 'Extra Large']
+        assert categories == ['Small', 'Medium', 'Large', 'Extra Large', 'Oversized']
+
+        est = client.post('/api/measurements/estimate-cost/', {
+            'length_cm': 40, 'width_cm': 30, 'height_cm': 20, 'actual_weight_kg': 2.5,
+        }, format='json')
+        assert est.status_code == 200
+        assert est.data['billable_weight_kg'] >= 2.5
+        assert est.data['indicative_cost'] > 0
+        assert 'administrator-configured' in est.data['disclaimer']
 
         user = User.objects.create_user(email='sample@packvision.test', full_name='Sample', password='StrongPassword123!')
         client.force_authenticate(user=user)
@@ -192,7 +200,7 @@ class TestMeasurementWorkflow:
         c_admin.force_authenticate(user=admin)
         rules = c_admin.get('/api/measurements/admin/rules/')
         assert rules.status_code == 200
-        assert len(rules.data) == 4
+        assert len(rules.data) == 5
 
         small_id = next(r['id'] for r in rules.data if r['category'] == 'Small')
         patch = c_admin.patch(f'/api/measurements/admin/rules/{small_id}/', {'max_volume_litres': 8.5}, format='json')
