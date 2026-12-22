@@ -22,10 +22,13 @@ def _draw_label(img: np.ndarray, text: str, org: tuple[int, int], bg_color=CHARC
     (tw, th), baseline = cv2.getTextSize(text, font, scale, thickness)
     x, y = org
     pad_x, pad_y = 8, 5
-    x1 = max(0, x)
-    y1 = max(0, y - th - pad_y * 2)
-    x2 = min(img.shape[1] - 1, x1 + tw + pad_x * 2)
-    y2 = min(img.shape[0] - 1, y1 + th + pad_y * 2 + baseline)
+    box_w = tw + pad_x * 2
+    box_h = th + pad_y * 2 + baseline
+    img_h, img_w = img.shape[:2]
+    x1 = int(np.clip(x, 4, max(4, img_w - box_w - 4)))
+    y1 = int(np.clip(y - th - pad_y * 2, 4, max(4, img_h - box_h - 4)))
+    x2 = min(img_w - 1, x1 + box_w)
+    y2 = min(img_h - 1, y1 + box_h)
     cv2.rectangle(img, (x1, y1), (x2, y2), bg_color, thickness=-1)
     cv2.rectangle(img, (x1, y1), (x2, y2), ORANGE, thickness=1)
     cv2.putText(img, text, (x1 + pad_x, y2 - pad_y - baseline // 2), font, scale, fg_color, thickness, cv2.LINE_AA)

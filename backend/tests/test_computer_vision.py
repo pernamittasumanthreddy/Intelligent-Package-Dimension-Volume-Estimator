@@ -123,3 +123,20 @@ def test_sample_kraft_box_auto_detects_calibration_card():
     assert out.calibration['px_per_cm'] > 10
     assert out.dimensions['length_cm'] > out.dimensions['width_cm'] > 0
     assert out.volume['volume_litres'] > 0
+
+
+def test_perspective_correction_and_label_clamping():
+    from computer_vision.dimension_estimation import apply_perspective_correction
+    from computer_vision.visualization import _draw_label
+
+    img = np.full((300, 400, 3), 240, dtype=np.uint8)
+    quad = np.array([[50, 60], [310, 50], [330, 220], [40, 230]], dtype=np.float32)
+    warped, major, minor = apply_perspective_correction(img, quad)
+    assert warped.size > 0
+    assert major >= minor > 100
+
+    # Drawing far outside top-right edge must clamp cleanly without error
+    _draw_label(img, 'L: 42.5 cm', (999, -40))
+    assert img.shape == (300, 400, 3)
+    # Verify pixels near top-right edge were painted inside frame
+    assert np.any(img[:40, -140:] < 240)
