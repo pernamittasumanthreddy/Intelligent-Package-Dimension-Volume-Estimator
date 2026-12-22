@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BarChart3,
+  Bell,
+  Bookmark,
   Box,
   Calculator,
   Cpu,
@@ -42,11 +44,13 @@ export const CUSTOMER_NAV: NavItem[] = [
   { label: 'New Measurement', to: '/dashboard/new', icon: PlusSquare, mobileShow: true },
   { label: 'Batch Queue', to: '/dashboard/batch', icon: Layers },
   { label: 'My Measurements', to: '/dashboard/measurements', icon: Box, mobileShow: true },
+  { label: 'Saved Packages', to: '/dashboard/saved', icon: Bookmark },
   { label: 'History', to: '/dashboard/history', icon: History, mobileShow: true },
   { label: 'Shipping Categories', to: '/dashboard/categories', icon: Tag },
   { label: 'Carrier Weights', to: '/dashboard/carriers', icon: Calculator },
   { label: 'Label Generator', to: '/dashboard/labels', icon: Printer },
   { label: 'Label Translator', to: '/dashboard/translator', icon: Languages },
+  { label: 'Notifications', to: '/dashboard/notifications', icon: Bell },
   { label: 'Profile', to: '/dashboard/profile', icon: UserIcon, mobileShow: true },
   { label: 'Settings', to: '/dashboard/settings', icon: Settings },
 ];
