@@ -55,6 +55,17 @@ A single uncalibrated image cannot recover real-world depth. PackVision AI **nev
 
 ---
 
+## Additional Features
+
+- **Multi-Language Support (i18n):** Instant UI switching across **English (`EN`)**, **Hindi (`HI / हिन्दी`)**, **Spanish (`ES / Español`)**, and **French (`FR / Français`)**, persisted locally.
+- **Offline Shipping Label & Note Translator (`/dashboard/translator`):** Local phrase glossary translator for handling instructions, customs labels, and packaging notes with swap languages and copy-to-clipboard (zero external APIs).
+- **Live Display Unit Switcher (`cm` / `mm` / `in`):** Converts dimensions across customer/admin lists and measurement result panels instantaneously.
+- **CSV Export API & Buttons:** Download customer-scoped (`/api/measurements/export/csv/`) or admin-wide (`/api/measurements/admin/export/csv/`) spreadsheets.
+- **Database-Backed Shipping Rules Editor (`/admin/rules`):** Admins can live-edit `Small` / `Medium` / `Large` / `Extra Large` dimension, volume, and girth thresholds persisted in PostgreSQL/SQLite.
+- **Diagnostics & Self-Hosted API Catalog:** `GET /api/health/` (DB check, OpenCV version, active model, measurement count) and `GET /api/catalog/`.
+
+---
+
 ## Local Development Setup
 
 ### 1. Backend (Django + OpenCV + ML)
