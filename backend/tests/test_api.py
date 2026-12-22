@@ -216,3 +216,21 @@ class TestMeasurementWorkflow:
         assert catalog.status_code == 200
         assert 'measurements' in catalog.data['endpoints']
         assert 'admin' in catalog.data['endpoints']
+
+    def test_admin_audit_log_recording_and_rbac(self):
+        target = User.objects.create_user(email='audittarget@packvision.test', full_name='Target', password='StrongPassword123!')
+        admin = User.objects.create_user(email='auditadmin@packvision.test', full_name='Audit Admin', password='StrongPassword123!', role=User.Role.ADMIN)
+
+        c_target = APIClient()
+        c_target.force_authenticate(user=target)
+        assert c_target.get('/api/analytics/admin/audit-logs/').status_code == 403
+
+        c_admin = APIClient()
+        c_admin.force_authenticate(user=admin)
+        toggle = c_admin.post(f'/api/auth/admin/users/{target.id}/toggle-status/')
+        assert toggle.status_code == 200
+
+        logs = c_admin.get('/api/analytics/admin/audit-logs/')
+        assert logs.status_code == 200
+        assert logs.data['count'] >= 1
+        assert logs.data['results'][0]['action'] == 'user_status_toggled'

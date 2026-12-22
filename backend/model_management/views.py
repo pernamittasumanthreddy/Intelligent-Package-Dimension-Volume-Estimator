@@ -2,6 +2,7 @@ from rest_framework import generics, permissions, status, views
 from rest_framework.response import Response
 
 from accounts.permissions import IsAdminRole
+from analytics.models import record_audit_event
 from measurements.models import Measurement
 from .models import ModelVersion
 from .serializers import ModelVersionSerializer
@@ -49,6 +50,13 @@ class ModelVersionToggleActiveView(views.APIView):
             )
             mv.status = ModelVersion.Status.ACTIVE
             mv.save(update_fields=['status'])
+        record_audit_event(
+            request.user,
+            'model_status_changed',
+            'ModelVersion',
+            mv.id,
+            f'Set {mv.model_name} v{mv.version} status to {mv.status}.',
+        )
         return Response(ModelVersionSerializer(mv).data, status=status.HTTP_200_OK)
 
 

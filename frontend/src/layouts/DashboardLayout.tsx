@@ -56,6 +56,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Shipping Rules', to: '/admin/rules', icon: Sliders },
   { label: 'Model Management', to: '/admin/models', icon: Cpu, mobileShow: true },
   { label: 'System Analytics', to: '/admin/analytics', icon: BarChart3, mobileShow: true },
+  { label: 'Audit Logs', to: '/admin/audit-logs', icon: History },
 ];
 
 interface DashboardLayoutProps {
@@ -97,6 +98,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     'Model Management': 'dash.models',
     'Shipping Rules': 'dash.shippingRules',
     'System Analytics': 'dash.analytics',
+    'Audit Logs': 'dash.auditLogs',
   };
   const translateNav = (label: string) => t(labelKeyMap[label] || label, label);
 

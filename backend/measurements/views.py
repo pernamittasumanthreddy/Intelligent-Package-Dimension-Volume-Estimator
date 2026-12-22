@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.permissions import IsAdminRole, IsOwnerOrAdmin
+from analytics.models import record_audit_event
 from packages.models import Package, PackageImage
 from packages.validators import validate_uploaded_image
 from .models import Measurement, ShippingRule
@@ -189,6 +190,16 @@ class AdminShippingRuleDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminRole]
     serializer_class = ShippingRuleSerializer
     queryset = ShippingRule.objects.all()
+
+    def perform_update(self, serializer):
+        rule = serializer.save()
+        record_audit_event(
+            self.request.user,
+            'shipping_rule_updated',
+            'ShippingRule',
+            rule.id,
+            f'Updated {rule.category} rule (max {rule.max_length_cm} cm, {rule.max_volume_litres} L).',
+        )
 
 
 class AdminMeasurementListView(generics.ListAPIView):

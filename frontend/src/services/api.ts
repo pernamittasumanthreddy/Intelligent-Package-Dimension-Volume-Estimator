@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import {
   AdminAnalytics,
+  AuditLogEntry,
   AuthTokens,
   CustomerAnalytics,
   Measurement,
@@ -214,4 +215,6 @@ export const adminApi = {
   shippingRules: () => apiClient.get<ShippingThreshold[]>('/measurements/admin/rules/').then((r) => r.data),
   updateShippingRule: (id: number, payload: Partial<ShippingThreshold>) =>
     apiClient.patch<ShippingThreshold>(`/measurements/admin/rules/${id}/`, payload).then((r) => r.data),
+  auditLogs: (params?: Record<string, string>) =>
+    apiClient.get<{ results: AuditLogEntry[]; count: number }>('/analytics/admin/audit-logs/', { params }).then((r) => r.data),
 };
