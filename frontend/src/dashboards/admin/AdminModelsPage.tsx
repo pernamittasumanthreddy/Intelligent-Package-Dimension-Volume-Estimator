@@ -10,6 +10,21 @@ export const AdminModelsPage: React.FC = () => {
   const { toast } = useToast();
   const [models, setModels] = useState<ModelVersion[]>([]);
   const [evaluations, setEvaluations] = useState<ModelEvaluation[]>([]);
+  const [benchmark, setBenchmark] = useState<{
+    engine: string;
+    classes: string[];
+    metrics: {
+      accuracy?: number;
+      precision_macro?: number;
+      recall_macro?: number;
+      macro_f1?: number;
+      avg_inference_ms?: number;
+      train_samples?: number;
+      test_samples?: number;
+      confusion_matrix?: number[][];
+      labels?: string[];
+    };
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -31,6 +46,11 @@ export const AdminModelsPage: React.FC = () => {
       const [mRes, eRes] = await Promise.all([adminApi.models(), adminApi.modelEvaluations()]);
       setModels(mRes.results);
       setEvaluations(eRes);
+      try {
+        setBenchmark(await adminApi.modelBenchmark());
+      } catch {
+        setBenchmark(null);
+      }
     } catch (err) {
       toast(extractErrorMessage(err), 'error');
     } finally {
@@ -219,6 +239,78 @@ export const AdminModelsPage: React.FC = () => {
               );
             })}
           </div>
+
+          {/* Held-Out Benchmark & 6x6 Confusion Matrix */}
+          {benchmark?.metrics?.confusion_matrix && (
+            <div className="rounded-3xl border border-ivory-300 bg-white p-6 shadow-panel space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-charcoal">
+                    Local Classifier Benchmark ({benchmark.engine})
+                  </h3>
+                  <p className="text-xs text-mutedgrey-dark">
+                    Held-out evaluation: {benchmark.metrics.train_samples} train / {benchmark.metrics.test_samples} test samples
+                  </p>
+                </div>
+                <span className="num-mono rounded-full bg-ivory border border-ivory-300 px-3 py-1 text-xs font-bold text-industrial">
+                  {benchmark.metrics.avg_inference_ms?.toFixed(4)} ms / sample
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                {[
+                  { label: 'Accuracy', val: benchmark.metrics.accuracy },
+                  { label: 'Macro Precision', val: benchmark.metrics.precision_macro },
+                  { label: 'Macro Recall', val: benchmark.metrics.recall_macro },
+                  { label: 'Macro F1', val: benchmark.metrics.macro_f1 },
+                ].map((metric) => (
+                  <div key={metric.label} className="rounded-2xl bg-ivory p-3">
+                    <p className="num-mono text-[10px] uppercase text-mutedgrey-dark">{metric.label}</p>
+                    <p className="num-mono text-xl font-bold text-charcoal mt-0.5">
+                      {metric.val != null ? `${(metric.val * 100).toFixed(2)}%` : '—'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-center text-xs border-collapse">
+                  <thead>
+                    <tr>
+                      <th className="p-2 text-left text-[10px] uppercase text-mutedgrey-dark">True \ Pred</th>
+                      {(benchmark.metrics.labels || benchmark.classes).map((lbl) => (
+                        <th key={lbl} className="p-2 text-[10px] font-semibold text-charcoal whitespace-nowrap">
+                          {lbl.split(' ')[0]}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {benchmark.metrics.confusion_matrix.map((row, ri) => (
+                      <tr key={ri}>
+                        <td className="p-2 text-left font-semibold text-charcoal whitespace-nowrap">
+                          {(benchmark.metrics.labels || benchmark.classes)[ri]}
+                        </td>
+                        {row.map((val, ci) => {
+                          const isDiag = ri === ci;
+                          const cls = isDiag
+                            ? 'bg-emerald-100 text-emerald-900 font-bold'
+                            : val > 0
+                              ? 'bg-industrial-soft text-industrial-deep font-semibold'
+                              : 'bg-ivory text-mutedgrey';
+                          return (
+                            <td key={ci} className={`num-mono p-2 border border-white rounded ${cls}`}>
+                              {val}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </DashboardLayout>

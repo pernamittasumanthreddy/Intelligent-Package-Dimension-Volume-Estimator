@@ -205,6 +205,24 @@ export const adminApi = {
   measurements: (params?: Record<string, string | number>) =>
     apiClient.get<PaginatedResponse<Measurement>>('/measurements/admin/all/', { params }).then((r) => r.data),
   models: () => apiClient.get<PaginatedResponse<ModelVersion>>('/models/').then((r) => r.data),
+  modelBenchmark: () =>
+    apiClient
+      .get<{
+        engine: string;
+        classes: string[];
+        metrics: {
+          accuracy?: number;
+          precision_macro?: number;
+          recall_macro?: number;
+          macro_f1?: number;
+          avg_inference_ms?: number;
+          train_samples?: number;
+          test_samples?: number;
+          confusion_matrix?: number[][];
+          labels?: string[];
+        };
+      }>('/models/benchmark/')
+      .then((r) => r.data),
   modelEvaluations: () => apiClient.get<ModelEvaluation[]>('/models/evaluations/').then((r) => r.data),
   uploadModel: (formData: FormData) =>
     apiClient
