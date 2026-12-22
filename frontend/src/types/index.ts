@@ -246,3 +246,13 @@ export interface AuditLogEntry {
   summary: string;
   created_at: string;
 }
+
+export interface NotificationItem {
+  id: number;
+  title: string;
+  message: string;
+  level: 'info' | 'success' | 'warning' | 'error';
+  link_path: string;
+  is_read: boolean;
+  created_at: string;
+}

@@ -17,6 +17,8 @@ const CustomerOverviewPage = lazy(() => import('./dashboards/customer/CustomerOv
 const NewMeasurementPage = lazy(() => import('./dashboards/customer/NewMeasurementPage').then((m) => ({ default: m.NewMeasurementPage })));
 const BatchUploadPage = lazy(() => import('./dashboards/customer/BatchUploadPage').then((m) => ({ default: m.BatchUploadPage })));
 const MyMeasurementsPage = lazy(() => import('./dashboards/customer/MyMeasurementsPage').then((m) => ({ default: m.MyMeasurementsPage })));
+const SavedPackagesPage = lazy(() => import('./dashboards/customer/SavedPackagesPage').then((m) => ({ default: m.SavedPackagesPage })));
+const NotificationsPage = lazy(() => import('./dashboards/customer/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
 const MeasurementHistoryPage = lazy(() => import('./dashboards/customer/MeasurementHistoryPage').then((m) => ({ default: m.MeasurementHistoryPage })));
 const ShippingCategoriesPage = lazy(() => import('./dashboards/customer/ShippingCategoriesPage').then((m) => ({ default: m.ShippingCategoriesPage })));
 const CarrierComparisonPage = lazy(() => import('./dashboards/customer/CarrierComparisonPage').then((m) => ({ default: m.CarrierComparisonPage })));
@@ -65,6 +67,8 @@ export function App() {
               <Route path="/dashboard/new" element={<ProtectedRoute><NewMeasurementPage /></ProtectedRoute>} />
               <Route path="/dashboard/batch" element={<ProtectedRoute><BatchUploadPage /></ProtectedRoute>} />
               <Route path="/dashboard/measurements" element={<ProtectedRoute><MyMeasurementsPage /></ProtectedRoute>} />
+              <Route path="/dashboard/saved" element={<ProtectedRoute><SavedPackagesPage /></ProtectedRoute>} />
+              <Route path="/dashboard/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
               <Route path="/dashboard/history" element={<ProtectedRoute><MeasurementHistoryPage /></ProtectedRoute>} />
               <Route path="/dashboard/categories" element={<ProtectedRoute><ShippingCategoriesPage /></ProtectedRoute>} />
               <Route path="/dashboard/carriers" element={<ProtectedRoute><CarrierComparisonPage /></ProtectedRoute>} />

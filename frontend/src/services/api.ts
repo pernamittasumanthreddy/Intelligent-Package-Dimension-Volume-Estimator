@@ -7,6 +7,7 @@ import {
   Measurement,
   ModelEvaluation,
   ModelVersion,
+  NotificationItem,
   PaginatedResponse,
   ShippingThreshold,
   User,
@@ -217,4 +218,10 @@ export const adminApi = {
     apiClient.patch<ShippingThreshold>(`/measurements/admin/rules/${id}/`, payload).then((r) => r.data),
   auditLogs: (params?: Record<string, string>) =>
     apiClient.get<{ results: AuditLogEntry[]; count: number }>('/analytics/admin/audit-logs/', { params }).then((r) => r.data),
+};
+
+export const notificationApi = {
+  list: () => apiClient.get<{ results: NotificationItem[]; unread_count: number }>('/notifications/').then((r) => r.data),
+  markRead: (id: number) => apiClient.post(`/notifications/${id}/read/`),
+  markAllRead: () => apiClient.post('/notifications/read-all/'),
 };
