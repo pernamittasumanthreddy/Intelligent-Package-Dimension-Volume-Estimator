@@ -32,10 +32,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDict> = {
     'nav.startMeasuring': 'Start Measuring',
     'nav.exploreFeatures': 'Explore Features',
     'hero.badge': 'Locally Hosted Computer Vision Suite',
-    'hero.titleLine1': 'Every Package.',
-    'hero.titleLine2': 'Measured Intelligently.',
+    'hero.titleLine1': 'Measure Beyond',
+    'hero.titleLine2': 'the Box.',
     'hero.subtitle':
-      'Transform ordinary package images into meaningful dimensions, volume estimates, and shipping insights using computer vision.',
+      'Turn package images into intelligent dimensions, volume insights, and shipping decisions.',
     'dash.overview': 'Overview',
     'dash.newMeasurement': 'New Measurement',
     'dash.batchUpload': 'Batch Queue',
