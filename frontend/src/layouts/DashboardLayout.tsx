@@ -8,6 +8,7 @@ import {
   Cpu,
   History,
   Languages,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -39,6 +40,7 @@ export interface NavItem {
 export const CUSTOMER_NAV: NavItem[] = [
   { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, mobileShow: true },
   { label: 'New Measurement', to: '/dashboard/new', icon: PlusSquare, mobileShow: true },
+  { label: 'Batch Queue', to: '/dashboard/batch', icon: Layers },
   { label: 'My Measurements', to: '/dashboard/measurements', icon: Box, mobileShow: true },
   { label: 'History', to: '/dashboard/history', icon: History, mobileShow: true },
   { label: 'Shipping Categories', to: '/dashboard/categories', icon: Tag },
@@ -84,6 +86,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const labelKeyMap: Record<string, string> = {
     Overview: 'dash.overview',
     'New Measurement': 'dash.newMeasurement',
+    'Batch Queue': 'dash.batchUpload',
     'My Measurements': 'dash.myMeasurements',
     History: 'dash.history',
     'Shipping Categories': 'dash.categories',
