@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
   Camera,
   CheckCircle2,
+  FileDown,
   ImagePlus,
   Info,
   Loader2,
@@ -182,6 +183,16 @@ export const NewMeasurementPage: React.FC = () => {
     <DashboardLayout
       title="New Package Measurement"
       subtitle="Upload a parcel photograph with a calibration card or known reference dimension."
+      actions={
+        <a
+          href="/api/reports/calibration-card/pdf/"
+          download="PackVision-Calibration-Card-ID1.pdf"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-ivory-300 bg-white px-3.5 py-2 text-xs font-semibold text-charcoal hover:border-industrial transition-colors"
+        >
+          <FileDown className="h-4 w-4 text-industrial" />
+          <span className="hidden sm:inline">Calibration Card PDF</span>
+        </a>
+      }
     >
       <form onSubmit={handleAnalyze} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Upload Workspace */}

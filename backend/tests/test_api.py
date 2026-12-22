@@ -281,3 +281,11 @@ class TestMeasurementWorkflow:
         assert storage.status_code == 200
         assert 'media_storage' in storage.data
         assert 'database_engine' in storage.data
+
+    def test_printable_calibration_card_pdf(self):
+        client = APIClient()
+        res = client.get('/api/reports/calibration-card/pdf/')
+        assert res.status_code == 200
+        assert res['Content-Type'] == 'application/pdf'
+        assert res.content[:4] == b'%PDF'
+        assert len(res.content) > 1000
