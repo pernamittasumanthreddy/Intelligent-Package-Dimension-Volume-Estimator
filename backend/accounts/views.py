@@ -7,6 +7,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from .models import User
 from .permissions import IsAdminRole
+from analytics.models import record_audit_event
 from .serializers import (
     AdminUserUpdateSerializer,
     ChangePasswordSerializer,
@@ -127,6 +128,7 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
         instance = self.get_object()
         if instance.id == request.user.id:
             return Response({'detail': 'Administrators cannot delete their own active account.'}, status=status.HTTP_400_BAD_REQUEST)
+        record_audit_event(request.user, 'user_deleted', 'User', instance.id, f'Deleted account {instance.email}.')
         return super().destroy(request, *args, **kwargs)
 
 
@@ -147,4 +149,11 @@ class AdminUserToggleStatusView(views.APIView):
         )
         user.account_status = new_status
         user.save()
+        record_audit_event(
+            request.user,
+            'user_status_toggled',
+            'User',
+            user.id,
+            f'Set {user.email} status to {new_status}.',
+        )
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)

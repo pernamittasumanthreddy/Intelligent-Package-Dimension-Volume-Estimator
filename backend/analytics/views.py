@@ -9,6 +9,7 @@ from accounts.models import User
 from accounts.permissions import IsAdminRole
 from measurements.models import Measurement
 from measurements.serializers import MeasurementSerializer
+from .models import AuditLog
 
 
 class CustomerDashboardAnalyticsView(views.APIView):
@@ -164,3 +165,32 @@ class AdminDashboardAnalyticsView(views.APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class AdminAuditLogListView(views.APIView):
+    """Return persistent admin governance activity logs (Admin only)."""
+
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        qs = AuditLog.objects.all()
+        action_filter = request.query_params.get('action')
+        search = request.query_params.get('search')
+        if action_filter:
+            qs = qs.filter(action=action_filter)
+        if search:
+            qs = qs.filter(Q(summary__icontains=search) | Q(actor_email__icontains=search))
+
+        logs = [
+            {
+                'id': log.id,
+                'actor_email': log.actor_email,
+                'action': log.action,
+                'target_type': log.target_type,
+                'target_id': log.target_id,
+                'summary': log.summary,
+                'created_at': log.created_at.isoformat(),
+            }
+            for log in qs[:100]
+        ]
+        return Response({'results': logs, 'count': qs.count()}, status=status.HTTP_200_OK)
