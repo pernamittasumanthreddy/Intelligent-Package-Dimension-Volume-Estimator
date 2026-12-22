@@ -202,3 +202,17 @@ class TestMeasurementWorkflow:
         public = APIClient().get('/api/measurements/thresholds/')
         small_public = next(r for r in public.data if r['category'] == 'Small')
         assert small_public['max_volume_litres'] == 8.5
+
+    def test_health_and_api_catalog(self):
+        client = APIClient()
+        health = client.get('/api/health/')
+        assert health.status_code == 200
+        assert health.data['status'] == 'ok'
+        assert health.data['database'] == 'connected'
+        assert 'opencv_version' in health.data
+        assert 'active_model' in health.data
+
+        catalog = client.get('/api/catalog/')
+        assert catalog.status_code == 200
+        assert 'measurements' in catalog.data['endpoints']
+        assert 'admin' in catalog.data['endpoints']
