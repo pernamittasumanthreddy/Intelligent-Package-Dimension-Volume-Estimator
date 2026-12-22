@@ -1,10 +1,11 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
-import { LanguageCode, TRANSLATIONS } from './translations';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { LanguageCode, SUPPORTED_LANGUAGES, TRANSLATIONS } from './translations';
 
 const STORAGE_KEY = 'packvision_language';
 
 interface LanguageContextValue {
   language: LanguageCode;
+  isRtl: boolean;
   setLanguage: (lang: LanguageCode) => void;
   t: (key: string, fallback?: string) => string;
 }
@@ -23,6 +24,12 @@ function getInitialLanguage(): LanguageCode {
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<LanguageCode>(getInitialLanguage);
+  const isRtl = Boolean(SUPPORTED_LANGUAGES.find((l) => l.code === language)?.rtl);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+  }, [language, isRtl]);
 
   const setLanguage = useCallback((lang: LanguageCode) => {
     setLanguageState(lang);
@@ -41,7 +48,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, isRtl, setLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );
