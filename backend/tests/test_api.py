@@ -134,3 +134,21 @@ class TestMeasurementWorkflow:
         assert admin_stats.status_code == 200
         assert admin_stats.data['summary']['total_measurements'] == 1
         assert c_admin.delete(f'/api/measurements/{m_id}/').status_code == 204
+
+    def test_shipping_thresholds_and_sample_analysis(self):
+        client = APIClient()
+        thresholds = client.get('/api/measurements/thresholds/')
+        assert thresholds.status_code == 200
+        categories = [t['category'] for t in thresholds.data]
+        assert categories == ['Small', 'Medium', 'Large', 'Extra Large']
+
+        user = User.objects.create_user(email='sample@packvision.test', full_name='Sample', password='StrongPassword123!')
+        client.force_authenticate(user=user)
+        sample_res = client.post('/api/measurements/analyze/', {
+            'use_sample': 'true',
+            'package_name': 'Bundled Studio Sample',
+            'reference_mode': 'auto',
+        }, format='multipart')
+        assert sample_res.status_code == 201
+        assert sample_res.data['processing_status'] == 'completed'
+        assert sample_res.data['calibration_method'] == 'reference_card_auto'
