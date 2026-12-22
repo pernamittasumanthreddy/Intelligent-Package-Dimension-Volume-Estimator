@@ -63,6 +63,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Model Management', to: '/admin/models', icon: Cpu, mobileShow: true },
   { label: 'System Analytics', to: '/admin/analytics', icon: BarChart3, mobileShow: true },
   { label: 'Audit Logs', to: '/admin/audit-logs', icon: History },
+  { label: 'System Settings', to: '/admin/settings', icon: Settings },
 ];
 
 interface DashboardLayoutProps {

@@ -218,6 +218,20 @@ export const adminApi = {
     apiClient.patch<ShippingThreshold>(`/measurements/admin/rules/${id}/`, payload).then((r) => r.data),
   auditLogs: (params?: Record<string, string>) =>
     apiClient.get<{ results: AuditLogEntry[]; count: number }>('/analytics/admin/audit-logs/', { params }).then((r) => r.data),
+  systemSettings: () =>
+    apiClient.get<{ results: { key: string; value: string; description: string; updated_at: string }[] }>('/admin/settings/').then((r) => r.data),
+  updateSystemSetting: (key: string, value: string) =>
+    apiClient.patch('/admin/settings/', { key, value }).then((r) => r.data),
+  storageDiagnostics: () =>
+    apiClient
+      .get<{
+        media_storage: { files: number; bytes: number; mb: number };
+        sample_media_storage: { files: number; bytes: number; mb: number };
+        database_engine: string;
+        debug_mode: boolean;
+        max_upload_mb: number;
+      }>('/admin/settings/storage/')
+      .then((r) => r.data),
 };
 
 export const notificationApi = {
