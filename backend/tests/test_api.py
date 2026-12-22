@@ -289,3 +289,12 @@ class TestMeasurementWorkflow:
         assert res['Content-Type'] == 'application/pdf'
         assert res.content[:4] == b'%PDF'
         assert len(res.content) > 1000
+
+    def test_estimate_cost_validation_and_oversized(self):
+        client = APIClient()
+        bad = client.post('/api/measurements/estimate-cost/', {'length_cm': -5, 'width_cm': 10, 'height_cm': 10}, format='json')
+        assert bad.status_code == 400
+
+        oversized = client.post('/api/measurements/estimate-cost/', {'length_cm': 150, 'width_cm': 80, 'height_cm': 60, 'actual_weight_kg': 12}, format='json')
+        assert oversized.status_code == 200
+        assert oversized.data['shipping_category'] == 'Oversized'
