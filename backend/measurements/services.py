@@ -11,24 +11,26 @@ from .models import Measurement, ShippingRule
 
 
 def get_active_shipping_thresholds() -> list[dict]:
-    """Return DB-backed shipping rules (seeding defaults on first access)."""
-    if not ShippingRule.objects.exists():
-        defaults = getattr(settings, 'SHIPPING_THRESHOLDS', [])
-        for idx, item in enumerate(defaults):
-            ShippingRule.objects.get_or_create(
-                category=item['category'],
-                defaults={
-                    'sort_order': idx + 1,
-                    'max_length_cm': item['max_length_cm'],
-                    'max_volume_litres': item['max_volume_litres'],
-                    'max_length_plus_girth_cm': item['max_length_plus_girth_cm'],
-                    'dimensional_size': item['dimensional_size'],
-                    'suggested_packaging_class': item['suggested_packaging_class'],
-                    'description': item.get('description', ''),
-                },
-            )
+    """Return DB-backed shipping rules (seeding defaults including Oversized on access)."""
+    defaults = getattr(settings, 'SHIPPING_THRESHOLDS', [])
+    for idx, item in enumerate(defaults):
+        ShippingRule.objects.get_or_create(
+            category=item['category'],
+            defaults={
+                'sort_order': idx + 1,
+                'max_length_cm': item['max_length_cm'],
+                'max_volume_litres': item['max_volume_litres'],
+                'max_length_plus_girth_cm': item['max_length_plus_girth_cm'],
+                'dimensional_size': item['dimensional_size'],
+                'suggested_packaging_class': item['suggested_packaging_class'],
+                'description': item.get('description', ''),
+                'base_rate': round(4.0 + idx * 4.5, 2),
+                'per_kg_rate': round(1.8 + idx * 0.6, 2),
+                'handling_fee': round(idx * 2.0, 2),
+            },
+        )
     rules = list(ShippingRule.objects.all())
-    return [r.to_threshold_dict() for r in rules] if rules else getattr(settings, 'SHIPPING_THRESHOLDS', [])
+    return [r.to_threshold_dict() for r in rules] if rules else defaults
 
 
 def _get_active_model():

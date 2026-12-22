@@ -16,6 +16,10 @@ class ShippingRuleSerializer(serializers.ModelSerializer):
             'dimensional_size',
             'suggested_packaging_class',
             'description',
+            'volumetric_divisor',
+            'base_rate',
+            'per_kg_rate',
+            'handling_fee',
             'updated_at',
         ]
         read_only_fields = ['id', 'updated_at']

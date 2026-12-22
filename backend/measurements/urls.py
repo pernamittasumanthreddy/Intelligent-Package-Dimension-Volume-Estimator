@@ -5,6 +5,7 @@ from .views import (
     AdminShippingRuleDetailView,
     AdminShippingRuleListCreateView,
     AnalyzePackageView,
+    IndicativeShippingCostView,
     MeasurementDetailView,
     MeasurementExportCSVView,
     MeasurementListView,
@@ -16,6 +17,7 @@ from .views import (
 urlpatterns = [
     path('analyze/', AnalyzePackageView.as_view(), name='measurement-analyze'),
     path('thresholds/', ShippingThresholdsView.as_view(), name='shipping-thresholds'),
+    path('estimate-cost/', IndicativeShippingCostView.as_view(), name='shipping-estimate-cost'),
     path('admin/rules/', AdminShippingRuleListCreateView.as_view(), name='admin-shipping-rules'),
     path('admin/rules/<int:pk>/', AdminShippingRuleDetailView.as_view(), name='admin-shipping-rule-detail'),
     path('export/csv/', MeasurementExportCSVView.as_view(), name='measurement-export-csv'),
