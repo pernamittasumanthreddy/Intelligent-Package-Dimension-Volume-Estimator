@@ -15,6 +15,7 @@ const MeasurementResultPage = lazy(() => import('./pages/MeasurementResultPage')
 
 const CustomerOverviewPage = lazy(() => import('./dashboards/customer/CustomerOverviewPage').then((m) => ({ default: m.CustomerOverviewPage })));
 const NewMeasurementPage = lazy(() => import('./dashboards/customer/NewMeasurementPage').then((m) => ({ default: m.NewMeasurementPage })));
+const BatchUploadPage = lazy(() => import('./dashboards/customer/BatchUploadPage').then((m) => ({ default: m.BatchUploadPage })));
 const MyMeasurementsPage = lazy(() => import('./dashboards/customer/MyMeasurementsPage').then((m) => ({ default: m.MyMeasurementsPage })));
 const MeasurementHistoryPage = lazy(() => import('./dashboards/customer/MeasurementHistoryPage').then((m) => ({ default: m.MeasurementHistoryPage })));
 const ShippingCategoriesPage = lazy(() => import('./dashboards/customer/ShippingCategoriesPage').then((m) => ({ default: m.ShippingCategoriesPage })));
@@ -62,6 +63,7 @@ export function App() {
               {/* Customer Dashboard */}
               <Route path="/dashboard" element={<ProtectedRoute><CustomerOverviewPage /></ProtectedRoute>} />
               <Route path="/dashboard/new" element={<ProtectedRoute><NewMeasurementPage /></ProtectedRoute>} />
+              <Route path="/dashboard/batch" element={<ProtectedRoute><BatchUploadPage /></ProtectedRoute>} />
               <Route path="/dashboard/measurements" element={<ProtectedRoute><MyMeasurementsPage /></ProtectedRoute>} />
               <Route path="/dashboard/history" element={<ProtectedRoute><MeasurementHistoryPage /></ProtectedRoute>} />
               <Route path="/dashboard/categories" element={<ProtectedRoute><ShippingCategoriesPage /></ProtectedRoute>} />
