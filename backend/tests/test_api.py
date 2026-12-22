@@ -152,3 +152,30 @@ class TestMeasurementWorkflow:
         assert sample_res.status_code == 201
         assert sample_res.data['processing_status'] == 'completed'
         assert sample_res.data['calibration_method'] == 'reference_card_auto'
+
+    def test_csv_export_and_admin_rbac(self):
+        owner = User.objects.create_user(email='csv@packvision.test', full_name='CSV User', password='StrongPassword123!')
+        admin = User.objects.create_user(email='csvadmin@packvision.test', full_name='CSV Admin', password='StrongPassword123!', role=User.Role.ADMIN)
+
+        c_owner = APIClient()
+        c_owner.force_authenticate(user=owner)
+        c_owner.post('/api/measurements/analyze/', {
+            'use_sample': 'true',
+            'package_name': 'CSV Sample Carton',
+        }, format='multipart')
+
+        res = c_owner.get('/api/measurements/export/csv/')
+        assert res.status_code == 200
+        assert 'text/csv' in res['Content-Type']
+        body = res.content.decode('utf-8')
+        assert 'Package ID' in body
+        assert 'CSV Sample Carton' in body
+
+        # Customer must NOT access admin CSV export
+        assert c_owner.get('/api/measurements/admin/export/csv/').status_code == 403
+
+        c_admin = APIClient()
+        c_admin.force_authenticate(user=admin)
+        admin_csv = c_admin.get('/api/measurements/admin/export/csv/')
+        assert admin_csv.status_code == 200
+        assert 'CSV Sample Carton' in admin_csv.content.decode('utf-8')

@@ -170,6 +170,23 @@ export const measurementApi = {
     link.remove();
     window.URL.revokeObjectURL(url);
   },
+
+  exportCsv: async (adminScope = false, category = '') => {
+    const endpoint = adminScope ? '/measurements/admin/export/csv/' : '/measurements/export/csv/';
+    const res = await apiClient.get(endpoint, {
+      params: category ? { shipping_category: category } : undefined,
+      responseType: 'blob',
+    });
+    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = adminScope ? 'all-packvision-measurements.csv' : 'my-packvision-measurements.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
 };
 
 export const analyticsApi = {

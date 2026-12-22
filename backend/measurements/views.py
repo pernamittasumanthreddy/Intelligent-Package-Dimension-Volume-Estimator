@@ -12,6 +12,7 @@ from packages.validators import validate_uploaded_image
 from .models import Measurement
 from .serializers import MeasurementSerializer, RecalculateSerializer
 from .services import run_measurement_analysis
+from .csv_export import build_measurements_csv_response
 
 
 class AnalyzePackageView(views.APIView):
@@ -190,3 +191,29 @@ class AdminMeasurementListView(generics.ListAPIView):
         if date_to:
             qs = qs.filter(created_at__date__lte=date_to)
         return qs
+
+
+class MeasurementExportCSVView(views.APIView):
+    """Export the authenticated customer's measurements as a downloadable CSV."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        qs = Measurement.objects.filter(package__user=request.user).order_by('-created_at')
+        category = request.query_params.get('shipping_category')
+        if category:
+            qs = qs.filter(shipping_category=category)
+        return build_measurements_csv_response(qs, filename='my-packvision-measurements.csv')
+
+
+class AdminMeasurementExportCSVView(views.APIView):
+    """Export all platform measurements as a downloadable CSV (Admin only)."""
+
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        qs = Measurement.objects.all().order_by('-created_at')
+        category = request.query_params.get('shipping_category')
+        if category:
+            qs = qs.filter(shipping_category=category)
+        return build_measurements_csv_response(qs, filename='all-packvision-measurements.csv')
