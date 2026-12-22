@@ -2,6 +2,8 @@ from django.urls import path
 from .views import (
     AdminMeasurementExportCSVView,
     AdminMeasurementListView,
+    AdminShippingRuleDetailView,
+    AdminShippingRuleListCreateView,
     AnalyzePackageView,
     MeasurementDetailView,
     MeasurementExportCSVView,
@@ -14,6 +16,8 @@ from .views import (
 urlpatterns = [
     path('analyze/', AnalyzePackageView.as_view(), name='measurement-analyze'),
     path('thresholds/', ShippingThresholdsView.as_view(), name='shipping-thresholds'),
+    path('admin/rules/', AdminShippingRuleListCreateView.as_view(), name='admin-shipping-rules'),
+    path('admin/rules/<int:pk>/', AdminShippingRuleDetailView.as_view(), name='admin-shipping-rule-detail'),
     path('export/csv/', MeasurementExportCSVView.as_view(), name='measurement-export-csv'),
     path('admin/export/csv/', AdminMeasurementExportCSVView.as_view(), name='admin-measurement-export-csv'),
     path('', MeasurementListView.as_view(), name='measurement-list'),

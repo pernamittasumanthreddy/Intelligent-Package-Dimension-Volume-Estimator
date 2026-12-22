@@ -1,6 +1,24 @@
 from rest_framework import serializers
 from packages.models import Package, PackageImage
-from .models import Measurement
+from .models import Measurement, ShippingRule
+
+
+class ShippingRuleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShippingRule
+        fields = [
+            'id',
+            'category',
+            'sort_order',
+            'max_length_cm',
+            'max_volume_litres',
+            'max_length_plus_girth_cm',
+            'dimensional_size',
+            'suggested_packaging_class',
+            'description',
+            'updated_at',
+        ]
+        read_only_fields = ['id', 'updated_at']
 
 
 class PackageImageSerializer(serializers.ModelSerializer):
