@@ -156,13 +156,16 @@ export interface Measurement {
 }
 
 export interface ShippingThreshold {
+  id?: number;
   category: string;
+  sort_order?: number;
   max_length_cm: number;
   max_volume_litres: number;
   max_length_plus_girth_cm: number;
   dimensional_size: string;
   suggested_packaging_class: string;
   description: string;
+  updated_at?: string;
 }
 
 export interface CustomerAnalytics {

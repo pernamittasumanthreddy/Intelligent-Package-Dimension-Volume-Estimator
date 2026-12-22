@@ -13,6 +13,7 @@ import {
   PlusSquare,
   Settings,
   Shield,
+  Sliders,
   Tag,
   User as UserIcon,
   Users,
@@ -47,6 +48,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Admin Overview', to: '/admin', icon: LayoutDashboard, mobileShow: true },
   { label: 'Users', to: '/admin/users', icon: Users, mobileShow: true },
   { label: 'Measurements', to: '/admin/measurements', icon: Box, mobileShow: true },
+  { label: 'Shipping Rules', to: '/admin/rules', icon: Sliders },
   { label: 'Model Management', to: '/admin/models', icon: Cpu, mobileShow: true },
   { label: 'System Analytics', to: '/admin/analytics', icon: BarChart3, mobileShow: true },
 ];
@@ -86,6 +88,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     Users: 'dash.users',
     Measurements: 'dash.measurements',
     'Model Management': 'dash.models',
+    'Shipping Rules': 'dash.shippingRules',
     'System Analytics': 'dash.analytics',
   };
   const translateNav = (label: string) => t(labelKeyMap[label] || label, label);

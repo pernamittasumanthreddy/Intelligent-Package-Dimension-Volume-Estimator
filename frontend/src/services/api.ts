@@ -211,4 +211,7 @@ export const adminApi = {
   toggleModel: (id: number, action: 'activate' | 'deactivate') =>
     apiClient.post<ModelVersion>(`/models/${id}/toggle/`, { action }).then((r) => r.data),
   deleteModel: (id: number) => apiClient.delete(`/models/${id}/`),
+  shippingRules: () => apiClient.get<ShippingThreshold[]>('/measurements/admin/rules/').then((r) => r.data),
+  updateShippingRule: (id: number, payload: Partial<ShippingThreshold>) =>
+    apiClient.patch<ShippingThreshold>(`/measurements/admin/rules/${id}/`, payload).then((r) => r.data),
 };
