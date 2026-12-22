@@ -179,3 +179,26 @@ class TestMeasurementWorkflow:
         admin_csv = c_admin.get('/api/measurements/admin/export/csv/')
         assert admin_csv.status_code == 200
         assert 'CSV Sample Carton' in admin_csv.content.decode('utf-8')
+
+    def test_admin_shipping_rules_crud_and_rbac(self):
+        customer = User.objects.create_user(email='rc@packvision.test', full_name='RC', password='StrongPassword123!')
+        admin = User.objects.create_user(email='ra@packvision.test', full_name='RA', password='StrongPassword123!', role=User.Role.ADMIN)
+
+        c_cust = APIClient()
+        c_cust.force_authenticate(user=customer)
+        assert c_cust.get('/api/measurements/admin/rules/').status_code == 403
+
+        c_admin = APIClient()
+        c_admin.force_authenticate(user=admin)
+        rules = c_admin.get('/api/measurements/admin/rules/')
+        assert rules.status_code == 200
+        assert len(rules.data) == 4
+
+        small_id = next(r['id'] for r in rules.data if r['category'] == 'Small')
+        patch = c_admin.patch(f'/api/measurements/admin/rules/{small_id}/', {'max_volume_litres': 8.5}, format='json')
+        assert patch.status_code == 200
+        assert patch.data['max_volume_litres'] == 8.5
+
+        public = APIClient().get('/api/measurements/thresholds/')
+        small_public = next(r for r in public.data if r['category'] == 'Small')
+        assert small_public['max_volume_litres'] == 8.5

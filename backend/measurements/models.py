@@ -72,3 +72,36 @@ class Measurement(models.Model):
 
     def __str__(self) -> str:
         return f'{self.package.package_code} ({self.processing_status})'
+
+
+class ShippingRule(models.Model):
+    """Database-backed configurable shipping category classification threshold."""
+
+    category = models.CharField(max_length=40, unique=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    max_length_cm = models.FloatField()
+    max_volume_litres = models.FloatField()
+    max_length_plus_girth_cm = models.FloatField()
+    dimensional_size = models.CharField(max_length=64)
+    suggested_packaging_class = models.CharField(max_length=120)
+    description = models.TextField(blank=True, default='')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['sort_order', 'max_volume_litres']
+
+    def __str__(self) -> str:
+        return f'{self.category} (≤ {self.max_volume_litres} L)'
+
+    def to_threshold_dict(self) -> dict:
+        return {
+            'id': self.id,
+            'category': self.category,
+            'sort_order': self.sort_order,
+            'max_length_cm': self.max_length_cm,
+            'max_volume_litres': self.max_volume_litres,
+            'max_length_plus_girth_cm': self.max_length_plus_girth_cm,
+            'dimensional_size': self.dimensional_size,
+            'suggested_packaging_class': self.suggested_packaging_class,
+            'description': self.description,
+        }

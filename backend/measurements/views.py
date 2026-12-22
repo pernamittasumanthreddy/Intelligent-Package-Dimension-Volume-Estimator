@@ -9,9 +9,9 @@ from rest_framework.throttling import ScopedRateThrottle
 from accounts.permissions import IsAdminRole, IsOwnerOrAdmin
 from packages.models import Package, PackageImage
 from packages.validators import validate_uploaded_image
-from .models import Measurement
-from .serializers import MeasurementSerializer, RecalculateSerializer
-from .services import run_measurement_analysis
+from .models import Measurement, ShippingRule
+from .serializers import MeasurementSerializer, RecalculateSerializer, ShippingRuleSerializer
+from .services import get_active_shipping_thresholds, run_measurement_analysis
 from .csv_export import build_measurements_csv_response
 
 
@@ -172,7 +172,23 @@ class ShippingThresholdsView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        return Response(getattr(settings, 'SHIPPING_THRESHOLDS', []), status=status.HTTP_200_OK)
+        return Response(get_active_shipping_thresholds(), status=status.HTTP_200_OK)
+
+
+class AdminShippingRuleListCreateView(generics.ListCreateAPIView):
+    permission_classes = [IsAdminRole]
+    serializer_class = ShippingRuleSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        get_active_shipping_thresholds()
+        return ShippingRule.objects.all()
+
+
+class AdminShippingRuleDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAdminRole]
+    serializer_class = ShippingRuleSerializer
+    queryset = ShippingRule.objects.all()
 
 
 class AdminMeasurementListView(generics.ListAPIView):
