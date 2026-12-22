@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-packvision}
+      POSTGRES_USER: ${POSTGRES_USER:-packvision}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-packvision_pass}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-packvision}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-this-secret-in-production}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080
+      DB_ENGINE: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-packvision}
+      POSTGRES_USER: ${POSTGRES_USER:-packvision}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-packvision_pass}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
+      CELERY_TASK_ALWAYS_EAGER: "True"
+    volumes:
+      - media_data:/app/media
+    ports:
+      - "8000:8000"
+
+  celery_worker:
+    build: ./backend
+    restart: unless-stopped
+    command: celery -A packvision worker --loglevel=info
+    depends_on:
+      - backend
+      - redis
+    environment:
+      DB_ENGINE: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-packvision}
+      POSTGRES_USER: ${POSTGRES_USER:-packvision}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-packvision_pass}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
+      CELERY_TASK_ALWAYS_EAGER: "False"
+    volumes:
+      - media_data:/app/media
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  media_data:

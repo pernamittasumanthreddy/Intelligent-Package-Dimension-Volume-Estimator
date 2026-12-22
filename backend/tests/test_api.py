@@ -1,0 +1,136 @@
+"""Integration tests for PackVision AI REST API, auth, RBAC, upload, PDF & analytics."""
+import io
+import pytest
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.test import APIClient
+
+from accounts.models import User
+
+
+def _make_package_upload(color=(178, 138, 96), size=(640, 480)) -> SimpleUploadedFile:
+    img = Image.new('RGB', size, (234, 230, 222))
+    box = Image.new('RGB', (320, 200), color)
+    img.paste(box, (160, 140))
+    buf = io.BytesIO()
+    img.save(buf, format='JPEG')
+    buf.seek(0)
+    return SimpleUploadedFile('parcel.jpg', buf.read(), content_type='image/jpeg')
+
+
+@pytest.mark.django_db
+class TestAuthAndPermissions:
+    def test_register_login_and_me(self):
+        client = APIClient()
+        reg = client.post('/api/auth/register/', {
+            'full_name': 'Taylor Logistics',
+            'email': 'taylor@packvision.test',
+            'phone': '+1 555 0100',
+            'account_type': 'logistics',
+            'password': 'StrongPassword123!',
+            'confirm_password': 'StrongPassword123!',
+        }, format='json')
+        assert reg.status_code == 201
+        assert reg.data['user']['role'] == 'customer'
+        token = reg.data['tokens']['access']
+
+        client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+        me = client.get('/api/auth/me/')
+        assert me.status_code == 200
+        assert me.data['email'] == 'taylor@packvision.test'
+
+        # Customer must be denied admin endpoints
+        assert client.get('/api/analytics/admin/').status_code == 403
+        assert client.get('/api/auth/admin/users/').status_code == 403
+
+    def test_rejects_mismatched_password(self):
+        client = APIClient()
+        res = client.post('/api/auth/register/', {
+            'full_name': 'Mismatch User',
+            'email': 'mismatch@packvision.test',
+            'password': 'StrongPassword123!',
+            'confirm_password': 'DifferentPassword123!',
+        }, format='json')
+        assert res.status_code == 400
+
+    def test_deactivated_user_cannot_login(self):
+        User.objects.create_user(
+            email='blocked@packvision.test',
+            full_name='Blocked User',
+            password='StrongPassword123!',
+            account_status=User.AccountStatus.INACTIVE,
+        )
+        client = APIClient()
+        res = client.post('/api/auth/login/', {
+            'email': 'blocked@packvision.test',
+            'password': 'StrongPassword123!',
+        }, format='json')
+        assert res.status_code == 400
+
+
+@pytest.mark.django_db
+class TestMeasurementWorkflow:
+    def test_invalid_file_upload_rejected(self):
+        user = User.objects.create_user(email='u1@packvision.test', full_name='U1', password='StrongPassword123!')
+        client = APIClient()
+        client.force_authenticate(user=user)
+        bad = SimpleUploadedFile('fake.txt', b'not an image', content_type='text/plain')
+        res = client.post('/api/measurements/analyze/', {'image': bad}, format='multipart')
+        assert res.status_code == 400
+
+    def test_full_analyze_recalculate_pdf_and_isolation(self):
+        owner = User.objects.create_user(email='owner@packvision.test', full_name='Owner', password='StrongPassword123!')
+        other = User.objects.create_user(email='other@packvision.test', full_name='Other', password='StrongPassword123!')
+        admin = User.objects.create_user(email='admin@packvision.test', full_name='Admin', password='StrongPassword123!', role=User.Role.ADMIN)
+
+        c_owner = APIClient()
+        c_owner.force_authenticate(user=owner)
+
+        # Upload & analyze with manual calibration
+        res = c_owner.post('/api/measurements/analyze/', {
+            'image': _make_package_upload(),
+            'package_name': 'API Test Carton',
+            'reference_mode': 'manual',
+            'known_dimension_value': '32',
+            'known_dimension_unit': 'cm',
+            'known_height_value': '14',
+        }, format='multipart')
+        assert res.status_code == 201
+        m_id = res.data['id']
+        assert res.data['processing_status'] == 'completed'
+        assert res.data['volume_litres'] > 0
+
+        # Customer analytics reflect the real DB record
+        analytics = c_owner.get('/api/analytics/customer/')
+        assert analytics.status_code == 200
+        assert analytics.data['summary']['total_packages_analyzed'] == 1
+
+        # Download PDF report
+        pdf_res = c_owner.get(f'/api/reports/measurements/{m_id}/pdf/')
+        assert pdf_res.status_code == 200
+        assert pdf_res['Content-Type'] == 'application/pdf'
+        assert pdf_res.content[:4] == b'%PDF'
+
+        # Recalculate with new known length
+        recalc = c_owner.post(f'/api/measurements/{m_id}/recalculate/', {
+            'reference_mode': 'manual',
+            'known_dimension_value': 48.0,
+            'known_dimension_unit': 'cm',
+            'known_height_value': 20.0,
+        }, format='json')
+        assert recalc.status_code == 200
+        assert recalc.data['length_cm'] > 44.0
+
+        # Another customer must NOT access owner's record
+        c_other = APIClient()
+        c_other.force_authenticate(user=other)
+        assert c_other.get(f'/api/measurements/{m_id}/').status_code == 403
+        assert c_other.delete(f'/api/measurements/{m_id}/').status_code == 403
+
+        # Admin CAN view analytics & delete
+        c_admin = APIClient()
+        c_admin.force_authenticate(user=admin)
+        admin_stats = c_admin.get('/api/analytics/admin/')
+        assert admin_stats.status_code == 200
+        assert admin_stats.data['summary']['total_measurements'] == 1
+        assert c_admin.delete(f'/api/measurements/{m_id}/').status_code == 204

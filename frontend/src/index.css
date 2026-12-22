@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #f5f2ea;
+    color: #171a1d;
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle moving architectural measurement grid */
+@keyframes gridDrift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 64px 64px;
+  }
+}
+
+.industrial-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(245, 242, 234, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 242, 234, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: gridDrift 28s linear infinite;
+}
+
+.industrial-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(23, 26, 29, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 26, 29, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Tabular mono numbers for exact measurements */
+.num-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #eae4d6;
+}
+::-webkit-scrollbar-thumb {
+  background: #b5b0a3;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f47738;
+}
