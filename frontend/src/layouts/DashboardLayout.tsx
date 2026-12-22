@@ -6,6 +6,7 @@ import {
   Box,
   Cpu,
   History,
+  Languages,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -18,8 +19,10 @@ import {
   X,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export interface NavItem {
   label: string;
@@ -34,6 +37,7 @@ export const CUSTOMER_NAV: NavItem[] = [
   { label: 'My Measurements', to: '/dashboard/measurements', icon: Box, mobileShow: true },
   { label: 'History', to: '/dashboard/history', icon: History, mobileShow: true },
   { label: 'Shipping Categories', to: '/dashboard/categories', icon: Tag },
+  { label: 'Label Translator', to: '/dashboard/translator', icon: Languages },
   { label: 'Profile', to: '/dashboard/profile', icon: UserIcon, mobileShow: true },
   { label: 'Settings', to: '/dashboard/settings', icon: Settings },
 ];
@@ -63,9 +67,27 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
   const { user, isAdmin, logout } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const labelKeyMap: Record<string, string> = {
+    Overview: 'dash.overview',
+    'New Measurement': 'dash.newMeasurement',
+    'My Measurements': 'dash.myMeasurements',
+    History: 'dash.history',
+    'Shipping Categories': 'dash.categories',
+    'Label Translator': 'dash.translator',
+    Profile: 'dash.profile',
+    Settings: 'dash.settings',
+    'Admin Overview': 'dash.adminOverview',
+    Users: 'dash.users',
+    Measurements: 'dash.measurements',
+    'Model Management': 'dash.models',
+    'System Analytics': 'dash.analytics',
+  };
+  const translateNav = (label: string) => t(labelKeyMap[label] || label, label);
 
   const navItems = variant === 'admin' ? ADMIN_NAV : CUSTOMER_NAV;
 
@@ -116,7 +138,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <span>{translateNav(item.label)}</span>
                 </Link>
               );
             })}
@@ -222,6 +244,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <LanguageSwitcher theme="light" />
             {actions}
             {!actions && variant === 'customer' && (
               <Link
@@ -229,7 +252,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-charcoal px-3.5 py-2 text-xs sm:text-sm font-semibold text-ivory hover:bg-industrial hover:text-charcoal transition-all"
               >
                 <PlusSquare className="h-4 w-4" />
-                <span className="hidden sm:inline">Measure Package</span>
+                <span className="hidden sm:inline">{t('dash.measurePackage')}</span>
               </Link>
             )}
           </div>

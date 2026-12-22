@@ -23,9 +23,11 @@ import {
 import heroWarehouse from '../assets/hero-warehouse.jpg';
 import samplePackage from '../assets/sample-package.jpg';
 import { Logo } from '../components/Logo';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { PackageBox3D } from '../three-dimensional/PackageBox3D';
 import { fadeUp, INDUSTRIAL_EASE, staggerContainer } from '../animations/motion';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const HOW_IT_WORKS = [
   {
@@ -126,6 +128,7 @@ const FAQS = [
 ];
 
 export const LandingPage: React.FC = () => {
+  const { t } = useLanguage();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [demoMode, setDemoMode] = useState<'card' | 'manual'>('card');
 
@@ -139,25 +142,26 @@ export const LandingPage: React.FC = () => {
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-ivory/80">
-            <a href="#how-it-works" className="hover:text-industrial transition-colors">Workflow</a>
-            <a href="#features" className="hover:text-industrial transition-colors">Capabilities</a>
-            <a href="#demo" className="hover:text-industrial transition-colors">Calibration Demo</a>
-            <a href="#supported" className="hover:text-industrial transition-colors">Packages</a>
-            <a href="#faq" className="hover:text-industrial transition-colors">FAQ</a>
+            <a href="#how-it-works" className="hover:text-industrial transition-colors">{t('nav.workflow')}</a>
+            <a href="#features" className="hover:text-industrial transition-colors">{t('nav.capabilities')}</a>
+            <a href="#demo" className="hover:text-industrial transition-colors">{t('nav.demo')}</a>
+            <a href="#supported" className="hover:text-industrial transition-colors">{t('nav.packages')}</a>
+            <a href="#faq" className="hover:text-industrial transition-colors">{t('nav.faq')}</a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <LanguageSwitcher theme="dark" />
             <Link
               to="/signin"
               className="hidden sm:inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium text-ivory/90 hover:text-industrial transition-colors"
             >
-              Sign In
+              {t('nav.signIn')}
             </Link>
             <Link
               to="/signup"
               className="inline-flex items-center gap-1.5 rounded-xl bg-industrial px-4 py-2 text-sm font-semibold text-charcoal hover:bg-industrial-hover transition-all shadow-industrial"
             >
-              Start Measuring
+              {t('nav.startMeasuring')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -186,7 +190,7 @@ export const LandingPage: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-full border border-industrial/40 bg-industrial/10 px-3.5 py-1.5 text-xs font-semibold text-industrial mb-6"
             >
               <span className="h-2 w-2 rounded-full bg-industrial animate-pulse" />
-              <span className="num-mono uppercase tracking-[0.14em]">Locally Hosted Computer Vision Suite</span>
+              <span className="num-mono uppercase tracking-[0.14em]">{t('hero.badge')}</span>
             </motion.div>
 
             <motion.h1
@@ -195,9 +199,9 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.65, delay: 0.08, ease: INDUSTRIAL_EASE }}
               className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ivory leading-[1.05]"
             >
-              Every Package.
+              {t('hero.titleLine1')}
               <br />
-              <span className="text-industrial">Measured Intelligently.</span>
+              <span className="text-industrial">{t('hero.titleLine2')}</span>
             </motion.h1>
 
             <motion.p
@@ -206,7 +210,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.6, delay: 0.16, ease: INDUSTRIAL_EASE }}
               className="mt-6 max-w-xl text-base sm:text-lg text-ivory/75 leading-relaxed"
             >
-              Transform ordinary package images into meaningful dimensions, volume estimates, and shipping insights using computer vision.
+              {t('hero.subtitle')}
             </motion.p>
 
             {/* Primary CTA Buttons */}
@@ -220,14 +224,14 @@ export const LandingPage: React.FC = () => {
                 to="/signup"
                 className="group inline-flex items-center gap-2.5 rounded-2xl bg-industrial px-7 py-3.5 text-sm font-bold text-charcoal hover:bg-industrial-hover transition-all shadow-industrial hover:-translate-y-0.5"
               >
-                Start Measuring
+                {t('nav.startMeasuring')}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="#features"
                 className="inline-flex items-center gap-2 rounded-2xl border border-ivory/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-ivory hover:bg-white/10 hover:border-ivory/45 transition-all"
               >
-                Explore Features
+                {t('nav.exploreFeatures')}
               </a>
             </motion.div>
 
