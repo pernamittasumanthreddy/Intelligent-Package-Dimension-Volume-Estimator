@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   BarChart3,
   Box,
+  Calculator,
   Cpu,
   History,
   Languages,
@@ -40,6 +41,7 @@ export const CUSTOMER_NAV: NavItem[] = [
   { label: 'My Measurements', to: '/dashboard/measurements', icon: Box, mobileShow: true },
   { label: 'History', to: '/dashboard/history', icon: History, mobileShow: true },
   { label: 'Shipping Categories', to: '/dashboard/categories', icon: Tag },
+  { label: 'Carrier Weights', to: '/dashboard/carriers', icon: Calculator },
   { label: 'Label Generator', to: '/dashboard/labels', icon: Printer },
   { label: 'Label Translator', to: '/dashboard/translator', icon: Languages },
   { label: 'Profile', to: '/dashboard/profile', icon: UserIcon, mobileShow: true },
@@ -83,6 +85,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     'My Measurements': 'dash.myMeasurements',
     History: 'dash.history',
     'Shipping Categories': 'dash.categories',
+    'Carrier Weights': 'dash.carriers',
     'Label Generator': 'dash.labels',
     'Label Translator': 'dash.translator',
     Profile: 'dash.profile',
