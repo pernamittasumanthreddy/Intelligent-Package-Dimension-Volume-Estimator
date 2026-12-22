@@ -81,3 +81,24 @@ class ModelEvaluationHistoryView(views.APIView):
                 'success_rate': round((completed / total) * 100.0, 1) if total > 0 else None,
             })
         return Response(data, status=status.HTTP_200_OK)
+
+
+class LocalModelBenchmarkView(views.APIView):
+    """Return real held-out evaluation metrics and confusion matrix stored in the local classifier artifact."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        import os
+        import pickle
+        from computer_vision.model_training import DEFAULT_ARTIFACT_PATH
+
+        if not os.path.exists(DEFAULT_ARTIFACT_PATH):
+            return Response({'detail': 'Local model artifact not trained yet.'}, status=status.HTTP_404_NOT_FOUND)
+        with open(DEFAULT_ARTIFACT_PATH, 'rb') as fh:
+            bundle = pickle.load(fh)
+        return Response({
+            'engine': bundle.get('engine', 'unknown'),
+            'classes': bundle.get('classes', []),
+            'metrics': bundle.get('metrics', {}),
+        }, status=status.HTTP_200_OK)

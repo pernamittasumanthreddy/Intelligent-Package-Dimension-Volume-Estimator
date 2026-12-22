@@ -140,3 +140,22 @@ def test_perspective_correction_and_label_clamping():
     assert img.shape == (300, 400, 3)
     # Verify pixels near top-right edge were painted inside frame
     assert np.any(img[:40, -140:] < 240)
+
+
+def test_local_classifier_training_metrics_and_confusion_matrix():
+    import tempfile
+    from computer_vision.model_training import train_local_package_classifier
+
+    fd, out_path = tempfile.mkstemp(suffix='.pkl')
+    os.close(fd)
+    try:
+        metrics = train_local_package_classifier(output_path=out_path)
+        assert 0.80 <= metrics['accuracy'] <= 1.0
+        assert 0.80 <= metrics['precision_macro'] <= 1.0
+        assert 0.80 <= metrics['recall_macro'] <= 1.0
+        assert 0.80 <= metrics['macro_f1'] <= 1.0
+        assert metrics['avg_inference_ms'] >= 0.0
+        cm = metrics['confusion_matrix']
+        assert len(cm) == 6 and all(len(row) == 6 for row in cm)
+    finally:
+        os.remove(out_path)

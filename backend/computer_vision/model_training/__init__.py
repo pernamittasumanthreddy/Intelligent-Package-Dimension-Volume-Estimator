@@ -1,11 +1,18 @@
 """Local CNN architecture (PyTorch optional) and scikit-learn package classifier trainer."""
 import os
 import pickle
+import time
 from typing import Dict, Any
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 
 from ..classification import PACKAGE_TYPES
 
@@ -93,10 +100,17 @@ def train_local_package_classifier(output_path: str = DEFAULT_ARTIFACT_PATH) -> 
 
     clf = RandomForestClassifier(n_estimators=120, max_depth=10, random_state=42)
     clf.fit(X_train, y_train)
+
+    t0 = time.perf_counter()
     preds = clf.predict(X_test)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    ms_per_sample = elapsed_ms / max(1, len(X_test))
 
     acc = float(accuracy_score(y_test, preds))
-    macro_f1 = float(f1_score(y_test, preds, average='macro'))
+    precision_macro = float(precision_score(y_test, preds, average='macro', zero_division=0))
+    recall_macro = float(recall_score(y_test, preds, average='macro', zero_division=0))
+    macro_f1 = float(f1_score(y_test, preds, average='macro', zero_division=0))
+    cm = confusion_matrix(y_test, preds).tolist()
 
     bundle = {
         'model': clf,
@@ -104,9 +118,14 @@ def train_local_package_classifier(output_path: str = DEFAULT_ARTIFACT_PATH) -> 
         'engine': 'packvision_rf_descriptor_v1',
         'metrics': {
             'accuracy': round(acc, 4),
+            'precision_macro': round(precision_macro, 4),
+            'recall_macro': round(recall_macro, 4),
             'macro_f1': round(macro_f1, 4),
+            'avg_inference_ms': round(ms_per_sample, 4),
             'train_samples': int(len(X_train)),
             'test_samples': int(len(X_test)),
+            'confusion_matrix': cm,
+            'labels': PACKAGE_TYPES,
         },
     }
     with open(output_path, 'wb') as fh:
