@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { CommandPalette } from '../components/CommandPalette';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { UnitSwitcher } from '../components/UnitSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -268,6 +269,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <CommandPalette isAdmin={isAdmin} />
             <UnitSwitcher />
             <ThemeToggle />
             <LanguageSwitcher theme="light" />
