@@ -298,3 +298,21 @@ class TestMeasurementWorkflow:
         oversized = client.post('/api/measurements/estimate-cost/', {'length_cm': 150, 'width_cm': 80, 'height_cm': 60, 'actual_weight_kg': 12}, format='json')
         assert oversized.status_code == 200
         assert oversized.data['shipping_category'] == 'Oversized'
+
+    def test_admin_broadcast_notification_and_rbac(self):
+        customer = User.objects.create_user(email='bc_u@packvision.test', full_name='BCU', password='StrongPassword123!')
+        admin = User.objects.create_user(email='bc_a@packvision.test', full_name='BCA', password='StrongPassword123!', role=User.Role.ADMIN)
+
+        c_cust = APIClient()
+        c_cust.force_authenticate(user=customer)
+        assert c_cust.post('/api/notifications/admin/broadcast/', {'title': 'X', 'message': 'Y'}, format='json').status_code == 403
+
+        c_admin = APIClient()
+        c_admin.force_authenticate(user=admin)
+        sent = c_admin.post('/api/notifications/admin/broadcast/', {'title': 'Dock Update', 'message': 'Calibrate cards weekly.', 'level': 'info'}, format='json')
+        assert sent.status_code == 201
+        assert sent.data['sent_count'] >= 2
+
+        inbox = c_cust.get('/api/notifications/')
+        assert inbox.data['unread_count'] >= 1
+        assert any(n['title'] == 'Dock Update' for n in inbox.data['results'])
