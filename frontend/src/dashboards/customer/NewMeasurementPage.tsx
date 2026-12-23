@@ -5,6 +5,7 @@ import {
   Camera,
   CheckCircle2,
   FileDown,
+  HelpCircle,
   ImagePlus,
   Info,
   Loader2,
@@ -16,6 +17,7 @@ import {
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { extractErrorMessage, measurementApi } from '../../services/api';
 import { useToast } from '../../hooks/useToast';
+import { CalibrationGuideModal } from '../../components/CalibrationGuideModal';
 import samplePackage from '../../assets/sample-package.jpg';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -60,6 +62,7 @@ export const NewMeasurementPage: React.FC = () => {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [uploadPct, setUploadPct] = useState(0);
   const [activeStage, setActiveStage] = useState(0);
   const [error, setError] = useState('');
@@ -184,14 +187,24 @@ export const NewMeasurementPage: React.FC = () => {
       title="New Package Measurement"
       subtitle="Upload a parcel photograph with a calibration card or known reference dimension."
       actions={
-        <a
-          href="/api/reports/calibration-card/pdf/"
-          download="PackVision-Calibration-Card-ID1.pdf"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-ivory-300 bg-white px-3.5 py-2 text-xs font-semibold text-charcoal hover:border-industrial transition-colors"
-        >
-          <FileDown className="h-4 w-4 text-industrial" />
-          <span className="hidden sm:inline">Calibration Card PDF</span>
-        </a>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-ivory-300 bg-white px-3 py-2 text-xs font-semibold text-charcoal hover:border-industrial transition-colors"
+          >
+            <HelpCircle className="h-4 w-4 text-industrial" />
+            <span className="hidden sm:inline">Guide</span>
+          </button>
+          <a
+            href="/api/reports/calibration-card/pdf/"
+            download="PackVision-Calibration-Card-ID1.pdf"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-ivory-300 bg-white px-3.5 py-2 text-xs font-semibold text-charcoal hover:border-industrial transition-colors"
+          >
+            <FileDown className="h-4 w-4 text-industrial" />
+            <span className="hidden sm:inline">Calibration Card PDF</span>
+          </a>
+        </div>
       }
     >
       <form onSubmit={handleAnalyze} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -527,6 +540,7 @@ export const NewMeasurementPage: React.FC = () => {
           </div>
         </div>
       </form>
+      <CalibrationGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </DashboardLayout>
   );
 };
