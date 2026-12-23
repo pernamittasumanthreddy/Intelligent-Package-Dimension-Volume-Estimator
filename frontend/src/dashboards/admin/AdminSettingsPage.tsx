@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Database, HardDrive, Loader2, Save, Settings } from 'lucide-react';
+import { Database, HardDrive, Loader2, Megaphone, Save, Settings } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
-import { adminApi, extractErrorMessage } from '../../services/api';
+import { adminApi, extractErrorMessage, notificationApi } from '../../services/api';
 import { useToast } from '../../hooks/useToast';
 
 interface SettingItem {
@@ -23,6 +23,26 @@ export const AdminSettingsPage: React.FC = () => {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [broadcast, setBroadcast] = useState({ title: '', message: '', level: 'info' });
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
+
+  const handleBroadcast = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!broadcast.title.trim() || !broadcast.message.trim()) {
+      toast('Enter both announcement title and message.', 'warning');
+      return;
+    }
+    setSendingBroadcast(true);
+    try {
+      const res = await notificationApi.broadcast(broadcast);
+      toast(`Broadcast delivered to ${res.sent_count} active user(s).`, 'success');
+      setBroadcast({ title: '', message: '', level: 'info' });
+    } catch (err) {
+      toast(extractErrorMessage(err), 'error');
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
 
   useEffect(() => {
     Promise.all([adminApi.systemSettings(), adminApi.storageDiagnostics()])
@@ -121,6 +141,47 @@ export const AdminSettingsPage: React.FC = () => {
               ))}
             </div>
           </div>
+
+          {/* Broadcast Announcement Panel */}
+          <form onSubmit={handleBroadcast} className="rounded-3xl bg-white border border-ivory-300 p-6 shadow-panel space-y-4">
+            <div className="flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-industrial" />
+              <h2 className="font-display text-lg font-bold text-charcoal">Broadcast Announcement</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                placeholder="Announcement title..."
+                value={broadcast.title}
+                onChange={(e) => setBroadcast({ ...broadcast, title: e.target.value })}
+                className="sm:col-span-2 rounded-xl border border-ivory-300 bg-ivory px-3.5 py-2.5 text-sm"
+              />
+              <select
+                value={broadcast.level}
+                onChange={(e) => setBroadcast({ ...broadcast, level: e.target.value })}
+                className="rounded-xl border border-ivory-300 bg-ivory px-3 py-2.5 text-sm"
+              >
+                <option value="info">Info</option>
+                <option value="success">Success</option>
+                <option value="warning">Warning</option>
+              </select>
+            </div>
+            <textarea
+              rows={2}
+              placeholder="Write a message for all active warehouse users..."
+              value={broadcast.message}
+              onChange={(e) => setBroadcast({ ...broadcast, message: e.target.value })}
+              className="w-full rounded-xl border border-ivory-300 bg-ivory px-3.5 py-2.5 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={sendingBroadcast}
+              className="inline-flex items-center gap-2 rounded-xl bg-charcoal px-5 py-2.5 text-xs font-bold text-ivory hover:bg-industrial hover:text-charcoal transition-colors disabled:opacity-60"
+            >
+              {sendingBroadcast && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Send to Active Users
+            </button>
+          </form>
         </div>
       )}
     </DashboardLayout>

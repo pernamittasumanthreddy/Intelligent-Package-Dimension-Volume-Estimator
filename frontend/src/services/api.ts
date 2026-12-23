@@ -270,4 +270,6 @@ export const notificationApi = {
   list: () => apiClient.get<{ results: NotificationItem[]; unread_count: number }>('/notifications/').then((r) => r.data),
   markRead: (id: number) => apiClient.post(`/notifications/${id}/read/`),
   markAllRead: () => apiClient.post('/notifications/read-all/'),
+  broadcast: (payload: { title: string; message: string; level: string }) =>
+    apiClient.post<{ sent_count: number }>('/notifications/admin/broadcast/', payload).then((r) => r.data),
 };
