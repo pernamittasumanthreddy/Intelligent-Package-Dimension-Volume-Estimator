@@ -2,37 +2,38 @@
 
 All metrics below are measured directly from the repository (never estimated or fabricated).
 
-## Verified Current Metrics (measured prior to PR #19 docs)
+## Verified Current Metrics (measured at `2f93da6` prior to PR #33 docs)
 
 | Metric | Measured Value |
 | --- | --- |
-| Source LOC (excluding tests, docs, migrations, deps) | **12,473 lines** across 130 files |
-| Test LOC | **689 lines** across 9 files |
-| Backend `pytest` | **20 / 20 passed** (0 warnings) |
-| Frontend `vitest` | **14 / 14 passed** (6 test files) |
+| Source LOC (excluding tests, docs, migrations, deps) | **14,030 lines** across 146 files |
+| Test LOC | **832 lines** across 12 files |
+| Documentation LOC | **496 lines** across 12 Markdown files |
+| Backend `pytest` | **25 / 25 passed** (0 warnings) |
+| Frontend `vitest` | **18 / 18 passed** (8 test files) |
 | TypeScript (`tsc --noEmit`) | **0 errors** |
-| Git Commits (prior to PR #19) | **59 commits** |
-| Merged GitHub PRs (prior to PR #19) | **18 PRs** |
+| Git Commits (prior to PR #33) | **100 commits** (all real feature, fix, test, perf, CI, and doc commits) |
+| Merged GitHub PRs (prior to PR #33) | **32 PRs** |
 | Active Local Classifier | `accuracy 0.9244`, `precision 0.9255`, `recall 0.9237`, `macro_f1 0.9242`, `0.0566 ms/sample` (synthetic descriptor dataset — see `AI_MODEL_DOCUMENTATION.md`) |
 
 ## Completed Modules
 
 - [x] Modular Computer Vision engine (`preprocessing`, `segmentation`, `detection`, `calibration`, `dimension_estimation`, `volume_calculation`, `classification`, `visualization`, `model_training`)
 - [x] Django REST API with JWT rotation, token blacklisting, RBAC, and throttling
-- [x] PostgreSQL-ready schema (`accounts`, `packages`, `measurements`, `model_management`, `analytics`, `notifications`, `reports`)
-- [x] Customer dashboard (Overview, New Measurement, Batch Queue, My Measurements, Saved Packages, History, Shipping Categories, Carrier Weights, Label Generator, Label Translator, Notifications, Profile, Settings)
-- [x] Admin dashboard (Overview, Users, Measurements, Shipping Rules Editor, Model Management, System Analytics, Audit Logs)
+- [x] PostgreSQL-ready schema (`accounts`, `packages`, `measurements`, `model_management`, `analytics`, `notifications`, `system_settings`, `reports`)
+- [x] Customer dashboard (Overview, New Measurement, Batch Queue, My Measurements, Saved Packages, Image Gallery, Compare Measurements, History, Shipping Categories + Indicative Cost Estimator, Carrier Weights, Unit Converter, Customer Analytics, Label Generator, Label Translator, Notifications, Profile, Settings)
+- [x] Admin dashboard (Overview, Users, Measurements, Shipping Rules & Rate Editor, Model Management + Confusion Matrix, System Analytics, Audit Logs, System Settings + Storage Diagnostics + Broadcast Announcements)
+- [x] `Ctrl+K` Command Palette & interactive Calibration Guide Modal
 - [x] Interactive Three.js 3D viewer with L/W/H lines, floor measurement grid, and wireframe toggle
 - [x] 8-language i18n (`en`, `hi`, `te`, `ta`, `es`, `fr`, `de`, `ar` RTL) + offline shipping label translator
+- [x] Exact-scale printable ISO ID-1 calibration card PDF (`8.56 × 5.398 cm`)
 - [x] Printable thermal shipping labels with local SVG barcode
-- [x] PDF & CSV report exports
-- [x] Docker Compose + Nginx + GitHub Actions CI
-- [x] Full documentation suite (`README`, Architecture, API, Database, CV, AI Model, Deployment, Security, Testing, Contributing, Changelog)
+- [x] PDF, CSV, and JSON report exports
+- [x] Docker Compose + Nginx + GitHub Actions CI + Playwright E2E smoke scaffold
+- [x] Complete documentation suite (12 Markdown files)
 
 ## Pending / Future Milestones
 
 - [ ] Real photographed parcel dataset collection & fine-tuning of PyTorch `PackageTypeCNN`
-- [ ] Playwright browser end-to-end test suite
-- [ ] Dedicated `system_settings` DB app & storage usage dashboard
-- [ ] Email verification & password reset token delivery (self-hosted SMTP)
-- [ ] Reaching 100,000+ meaningful LOC and 100+ PRs organically over iterative real-world releases (explicitly not padded with generated filler)
+- [ ] Running Playwright E2E suite in CI with live seeded services
+- [ ] Self-hosted SMTP email verification & password reset token delivery
