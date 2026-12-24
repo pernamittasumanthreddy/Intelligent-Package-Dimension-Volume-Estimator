@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeftRight,
   BarChart3,
   Bell,
   Bookmark,
@@ -53,6 +54,7 @@ export const CUSTOMER_NAV: NavItem[] = [
   { label: 'History', to: '/dashboard/history', icon: History, mobileShow: true },
   { label: 'Shipping Categories', to: '/dashboard/categories', icon: Tag },
   { label: 'Carrier Weights', to: '/dashboard/carriers', icon: Calculator },
+  { label: 'Unit Converter', to: '/dashboard/converter', icon: ArrowLeftRight },
   { label: 'Analytics', to: '/dashboard/analytics', icon: BarChart3 },
   { label: 'Label Generator', to: '/dashboard/labels', icon: Printer },
   { label: 'Label Translator', to: '/dashboard/translator', icon: Languages },
