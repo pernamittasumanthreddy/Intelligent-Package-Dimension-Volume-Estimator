@@ -294,3 +294,32 @@ class AdminMeasurementExportCSVView(views.APIView):
         if category:
             qs = qs.filter(shipping_category=category)
         return build_measurements_csv_response(qs, filename='all-packvision-measurements.csv')
+
+
+class MeasurementExportJSONView(views.APIView):
+    """Export the authenticated customer's measurements as structured JSON."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        qs = Measurement.objects.filter(package__user=request.user).select_related('package').order_by('-created_at')
+        records = [
+            {
+                'package_code': m.package.package_code,
+                'package_name': m.package.package_name,
+                'package_type': m.detected_package_type or m.package.package_type,
+                'length_cm': m.length_cm,
+                'width_cm': m.width_cm,
+                'height_cm': m.height_cm,
+                'volume_cm3': m.volume_cm3,
+                'volume_litres': m.volume_litres,
+                'dim_weight_kg': m.dim_weight_kg,
+                'shipping_category': m.shipping_category,
+                'confidence_score': m.confidence_score,
+                'calibration_method': m.calibration_method,
+                'processing_status': m.processing_status,
+                'created_at': m.created_at.isoformat(),
+            }
+            for m in qs
+        ]
+        return Response({'count': len(records), 'measurements': records}, status=status.HTTP_200_OK)

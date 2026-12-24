@@ -316,3 +316,20 @@ class TestMeasurementWorkflow:
         inbox = c_cust.get('/api/notifications/')
         assert inbox.data['unread_count'] >= 1
         assert any(n['title'] == 'Dock Update' for n in inbox.data['results'])
+
+    def test_json_export_scoped_to_owner(self):
+        owner = User.objects.create_user(email='json_o@packvision.test', full_name='JO', password='StrongPassword123!')
+        other = User.objects.create_user(email='json_x@packvision.test', full_name='JX', password='StrongPassword123!')
+
+        c_owner = APIClient()
+        c_owner.force_authenticate(user=owner)
+        c_owner.post('/api/measurements/analyze/', {'use_sample': 'true', 'package_name': 'JSON Box'}, format='multipart')
+
+        res = c_owner.get('/api/measurements/export/json/')
+        assert res.status_code == 200
+        assert res.data['count'] == 1
+        assert res.data['measurements'][0]['package_name'] == 'JSON Box'
+
+        c_other = APIClient()
+        c_other.force_authenticate(user=other)
+        assert c_other.get('/api/measurements/export/json/').data['count'] == 0
