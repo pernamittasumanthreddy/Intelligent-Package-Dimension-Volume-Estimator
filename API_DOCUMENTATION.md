@@ -32,6 +32,7 @@ Authentication: **Bearer JWT** (`Authorization: Bearer <access_token>`) with rot
 | `POST` | `/api/measurements/{id}/recalculate/` | Owner / Admin | Re-run CV dimensioning with updated calibration/weight inputs. |
 | `POST` | `/api/measurements/{id}/save/` | Owner / Admin | Toggle `is_saved` bookmark flag. |
 | `GET` | `/api/measurements/export/csv/` | User | Download customer measurements as UTF-8 CSV. |
+| `GET` | `/api/measurements/export/json/` | User | Export customer measurements as structured JSON. |
 | `GET` | `/api/measurements/thresholds/` | Public | Active DB-backed shipping category thresholds (5 tiers: Small → Oversized). |
 | `POST` | `/api/measurements/estimate-cost/` | Public | Indicative cost estimate from admin-configured rates (never live courier quotes). |
 
@@ -40,10 +41,14 @@ Authentication: **Bearer JWT** (`Authorization: Bearer <access_token>`) with rot
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/reports/measurements/{id}/pdf/` | Owner / Admin | Download ReportLab PDF measurement report. |
+| `GET` | `/api/reports/calibration-card/pdf/` | Public | Download exact-scale printable ISO ID-1 calibration card PDF. |
 | `GET` | `/api/analytics/customer/` | User | Live customer KPI summary, category distribution, volume trend, recent runs. |
 | `GET` | `/api/notifications/` | User | List user alerts and `unread_count`. |
 | `POST` | `/api/notifications/{id}/read/` | User | Mark single notification read. |
 | `POST` | `/api/notifications/read-all/` | User | Mark all unread notifications read. |
+| `POST` | `/api/notifications/admin/broadcast/` | Admin | Send announcement to all active users (logged to `AuditLog`). |
+| `GET / PATCH` | `/api/admin/settings/` | Admin | List or update persisted `SystemSetting` entries. |
+| `GET` | `/api/admin/settings/storage/` | Admin | Real media disk usage, file counts, and DB engine diagnostics. |
 
 ## Administration (Admin Role Required)
 

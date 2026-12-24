@@ -23,3 +23,17 @@ All notable changes are recorded from real merged Pull Requests on `main`.
 - **PR #16 (`feat/shipping-rates-and-oversized`)**: `Oversized` tier, admin-configured rate fields, and indicative cost API.
 - **PR #17 (`feat/landing-copy-and-3d-grid`)**: *Measure Beyond the Box.* hero copy and 3D measurement floor grid/wireframe toggles.
 - **PR #18 (`feat/ai-model-evaluation-metrics`)**: Held-out precision, recall, F1, inference timing, confusion matrix, and `/api/models/benchmark/`.
+- **PR #19 (`docs/enterprise-documentation-suite`)**: Added 11 project documentation guides and progress tracker.
+- **PR #20 (`feat/system-settings-and-storage`)**: Django `system_settings` app, disk/DB storage diagnostics API, and `/admin/settings` UI.
+- **PR #21 (`feat/admin-confusion-matrix-ui`)**: Held-out metrics and 6×6 confusion matrix heatmap in `AdminModelsPage`.
+- **PR #22 (`feat/printable-calibration-card-pdf`)**: Exact-scale printable ISO ID-1 calibration card PDF (`GET /api/reports/calibration-card/pdf/`).
+- **PR #23 (`feat/indicative-shipping-cost-ui`)**: Indicative shipping cost estimator UI and admin rate editor inputs.
+- **PR #24 (`feat/customer-analytics-page`)**: Dedicated `/dashboard/analytics` page with volume and size-share charts.
+- **PR #25 (`test/unit-switcher-and-edge-cases`)**: `UnitSwitcher` Vitest suite and `estimate-cost`/`Oversized` edge-case tests.
+- **PR #26 (`feat/measurement-comparison-page`)**: Side-by-side comparison of 2–3 measured packages (`/dashboard/compare`).
+- **PR #27 (`feat/command-palette`)**: Keyboard-driven `Ctrl+K` quick command palette.
+- **PR #28 (`feat/calibration-guide-modal`)**: Interactive Calibration & Photography Guide modal.
+- **PR #29 (`feat/image-gallery-lightbox`)**: Image Gallery (`/dashboard/gallery`) with CV Overlay/Original toggle and lightbox.
+- **PR #30 (`feat/admin-broadcast-notifications`)**: Admin broadcast announcements API and compose panel.
+- **PR #31 (`feat/unit-converter-utility`)**: Length, volume, and weight converter (`/dashboard/converter`) with ISO tests.
+- **PR #32 (`feat/json-export-and-e2e-spec`)**: Owner-scoped `GET /api/measurements/export/json/` and Playwright smoke scaffold.
